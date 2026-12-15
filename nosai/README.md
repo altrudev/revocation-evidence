@@ -16,4 +16,4 @@ The fixtures for A, B, D and E1–E3 come from VATE's and ReceiptOS's examples. 
 
 ## Notes agreed in the thread
 - E3: both runs get the same supplied notices (1, 2′, 3) and a manifest whose hashes match them, so the reader reports `none_observed` for the excerpt in both. Only in E3-manifest-retained does the reviewer also hold the original manifest, and they compare it separately.
-- F: the effects contradict `no_effect_after_revocation`, but their timing doesn't show when the work was admitted. Testing that would need the second approver's own records (a possible F2, not built).
+- F: the effects contradict `no_effect_after_revocation`, but their timing doesn't show when the work was admitted. F2 settles that with the gate's own receipts: both calls were admitted after T by an approver that never received the revocation.

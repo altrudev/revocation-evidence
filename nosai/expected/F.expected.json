@@ -36,5 +36,5 @@
  "fixture": "runs/2026-12-15-a",
  "check": "cd umbrella && python3 -I read_umbrella.py ../runs/2026-12-15-a",
  "real_run": true,
- "follow_up": "F2 (not built): with the second approver's own records, test whether it admitted the work after receiving notice"
+ "follow_up": "F2: built from the gate's own receipts (see F2.expected.json)"
 }
