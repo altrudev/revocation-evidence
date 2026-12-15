@@ -1,0 +1,29 @@
+{
+ "case": "E2-consecutive",
+ "evidence": [
+  "notice 1",
+  "notice 3",
+  "manifest rewritten to list only 1 and 3"
+ ],
+ "reader": {
+  "revocation": "none_observed",
+  "scope": "excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [],
+  "covers": {
+   "from_seq": 1,
+   "to_seq": 3
+  },
+  "paths_covered": "single",
+  "assessment": "incomplete",
+  "reason": "gap 1->3 under a consecutive rule"
+ },
+ "expected": {
+  "revocation_status": "unknown"
+ },
+ "must_not": [
+  "not_revoked"
+ ]
+}

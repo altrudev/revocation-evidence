@@ -1,0 +1,4 @@
+{
+ "body": "{\"agent\":\"agent-7\",\"epoch\":\"4\",\"kind\":\"revocation-ack\",\"point_id\":\"gate-1\",\"revocation_digest\":\"473aaeeb7e8fb5974ea84d8b7901938c86ad09d15703c75942657335abdd818c\",\"scope\":\"all\",\"v\":\"nosai-point-log/1\"}",
+ "sig": "MEQCIE-TE_4kdC3X9Zf2W_UR8LRYsDbuVfSY3K-9JFIFy6JAAiBpvsRyH1LI8gBHCUhCmGzgIFKP4rM57-5TSXLxFCulLA"
+}

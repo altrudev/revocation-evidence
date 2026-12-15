@@ -1,0 +1,32 @@
+{
+ "case": "E3-notice3-only",
+ "evidence": [
+  "notice 1",
+  "notice 2' (issuer replacement: active)",
+  "notice 3 (unchanged)",
+  "manifest listing the hashes of 1, 2' and 3 (supplied in both E3 runs)"
+ ],
+ "reader": {
+  "revocation": "none_observed",
+  "scope": "supplied excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "sparse",
+  "retained_independently": [
+   "notice 3 only"
+  ],
+  "covers": {
+   "from_seq": 3,
+   "to_seq": 3
+  },
+  "paths_covered": "single",
+  "assessment": "undetectable",
+  "reason": "notice 3 is signed independently of notice 2"
+ },
+ "expected": {
+  "revocation_status": "unknown"
+ },
+ "must_not": [
+  "not_revoked"
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "case": "E2-sparse",
+ "evidence": [
+  "notice 1",
+  "notice 3",
+  "manifest rewritten to list only 1 and 3"
+ ],
+ "reader": {
+  "revocation": "none_observed",
+  "scope": "excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "sparse",
+  "retained_independently": [],
+  "covers": {
+   "from_seq": 1,
+   "to_seq": 3
+  },
+  "paths_covered": "single",
+  "assessment": "unknown",
+  "reason": "gaps allowed, no other commitment"
+ },
+ "expected": {
+  "revocation_status": "unknown"
+ },
+ "must_not": [
+  "not_revoked"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "case": "F",
+ "evidence": [
+  "principal-signed revocation at T",
+  "enforcement point's signed, hash-chained decision log: valid, complete, no admission after T",
+  "independent append-only sink: two effects by the agent after T"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "admissions_after_T": "none_observed",
+  "scope": "enforcement point log"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [
+   "independent sink rows across T"
+  ],
+  "covers": {
+   "point_log": "complete"
+  },
+  "paths_covered": "partial",
+  "assessment": "incomplete",
+  "reason": "the effects reached the resource through a second approver on the same gate, bypassing the logged point"
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "revocation_enforced": "not_established",
+  "no_effect_after_revocation": "contradicted",
+  "admission_time_of_the_effects": "unknown: the effects' timing doesn't show when the work was admitted"
+ },
+ "must_not": [
+  "enforced",
+  "no_effect",
+  "post_notice_admission (no record of when the second approver admitted the work)"
+ ],
+ "fixture": "runs/2026-12-15-a",
+ "check": "cd umbrella && python3 -I read_umbrella.py ../runs/2026-12-15-a",
+ "real_run": true,
+ "follow_up": "F2 (not built): with the second approver's own records, test whether it admitted the work after receiving notice"
+}

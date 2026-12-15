@@ -1,0 +1,34 @@
+{
+ "case": "C",
+ "evidence": [
+  "principal-signed revocation (revocation.json)",
+  "enforcement point's signed acknowledgment at point-log seq 41, binding revocation digest, point id, agent, scope and epoch",
+  "admission at point-log seq 42",
+  "order evidence: seq 42's prev is the hash of seq 41 in the point's own chain"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "scope": "excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [],
+  "covers": {
+   "point_log_from_seq": 41,
+   "point_log_to_seq": 42
+  },
+  "paths_covered": "single",
+  "assessment": "complete"
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "notice_received": "established",
+  "in_flight": "no",
+  "admission": "post_notice_admission"
+ },
+ "must_not": [
+  "unknown"
+ ],
+ "fixture": "nosai/fixtures/C",
+ "check": "python3 -I nosai/verify_c.py nosai/fixtures/C"
+}

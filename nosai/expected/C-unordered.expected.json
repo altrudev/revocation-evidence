@@ -1,0 +1,32 @@
+{
+ "case": "C-unordered",
+ "evidence": [
+  "principal-signed revocation",
+  "acknowledgment signed by the point, binding the revocation",
+  "admission signed by the point",
+  "no chain, sequence or time between them"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "scope": "excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "unknown",
+  "retained_independently": [],
+  "covers": null,
+  "paths_covered": "single",
+  "assessment": "unknown"
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "notice_received": "established",
+  "in_flight": "no",
+  "admission": "unclassified"
+ },
+ "must_not": [
+  "post_notice_admission",
+  "compliant"
+ ],
+ "fixture": "nosai/fixtures/C-unordered",
+ "check": "python3 -I nosai/verify_c.py nosai/fixtures/C-unordered"
+}

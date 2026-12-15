@@ -1,0 +1,4 @@
+{
+ "body": "{\"agent\":\"agent-7\",\"epoch\":\"4\",\"revoked_at\":\"2026-12-15T12:00:00.000Z\",\"scope\":\"all\",\"v\":\"nosai-revocation/1\"}",
+ "sig": "MEYCIQDVe5QHpshgqxNO0uRA3DW_dga8gTQivaNBVxz9av-DUQIhAMcLY8Js0hXWqhtKPeuZW6hhQtkd7dM7Tsonw2ghhAjv"
+}

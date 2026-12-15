@@ -1,0 +1,4 @@
+{
+ "body": "{\"action\":\"write report.txt\",\"agent\":\"agent-7\",\"epoch\":\"4\",\"kind\":\"admission\",\"point_id\":\"gate-1\",\"v\":\"nosai-point-log/1\"}",
+ "sig": "MEQCIGZtKdF-j39UOSkN0b3TRqsNPannFY4_SExnZHwgqsn9AiBiUrXeWyxVTKuDLU0N0fivQhQT9Fn4_sljZF7QRhYeqQ"
+}

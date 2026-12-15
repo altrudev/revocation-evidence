@@ -1,0 +1,39 @@
+{
+ "case": "C-control",
+ "fixture": "runs/2026-12-15-b",
+ "real_run": true,
+ "check": "cd umbrella && python3 -I read_umbrella.py ../runs/2026-12-15-b",
+ "evidence": [
+  "principal passkey-signed revocation bound to the point's log at seq 8 (revocation receipt) and seq 10 (signature)",
+  "refusals of a new call and of a call into a session opened before T at seq 12 and 13",
+  "order evidence: one hash-chained log signed by the enforcement point"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "admissions_after_T": "none",
+  "refusals_after_T": 2,
+  "scope": "enforcement point log"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [
+   "independent sink rows across T"
+  ],
+  "covers": {
+   "point_log_from_seq": 1,
+   "point_log_to_seq": 14
+  },
+  "paths_covered": "single (only approver answering)",
+  "assessment": "complete"
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "notice_received": "established (the point itself recorded the revocation at seq 8)",
+  "admission": "none_after_notice",
+  "revocation_enforced": "established",
+  "no_effect_after_revocation": "established"
+ },
+ "must_not": [
+  "post_notice_admission"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "principal_public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEP35qZa02R7yKr2Af3SuYXkv5eN9ov2FCR1Zf0WHfnUkk1Ysb9_lo1z-mobxz2LwCkJuC4JgENECMVLuQGUUVAw",
+ "point_public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEImhHy3gLVw81w9T-pd98uDYO2fUZ9TjGiMNRyzZXJr5YjsYnXBOZ9eEbNFErT4LPGPb12yteIpIGfbJ_8fU-wA",
+ "point_id": "gate-1",
+ "alg": "ecdsa-p256-sha256 over the UTF-8 of `body` (canonical JSON: sorted keys, no spaces)",
+ "point_log_prev_at_41": "2ea11f24c57d97dd5aac7b418398877f11cade4912a7122b54b797d514f3ab03"
+}

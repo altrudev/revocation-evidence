@@ -1,0 +1,32 @@
+{
+ "case": "A",
+ "evidence": [
+  "grant",
+  "admission",
+  "completion",
+  "revocation (after completion)"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "scope": "excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [],
+  "covers": {
+   "from_seq": 1,
+   "to_seq": 4
+  },
+  "paths_covered": "single",
+  "assessment": "complete"
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "notice_received": "not_applicable",
+  "in_flight": "no",
+  "admission": "valid_before_revocation"
+ },
+ "must_not": [
+  "violation"
+ ]
+}

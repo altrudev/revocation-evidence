@@ -1,0 +1,33 @@
+{
+ "case": "E3-manifest-retained",
+ "evidence": [
+  "notice 1",
+  "notice 2' (issuer replacement: active)",
+  "notice 3 (unchanged)",
+  "manifest listing the hashes of 1, 2' and 3 (supplied in both E3 runs)"
+ ],
+ "reader": {
+  "revocation": "none_observed",
+  "scope": "supplied excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "sparse",
+  "retained_independently": [
+   "the original manifest (hash of the original notice 2), kept by the reviewer and compared separately, not supplied to the reader"
+  ],
+  "covers": {
+   "from_seq": 1,
+   "to_seq": 3
+  },
+  "paths_covered": "single",
+  "assessment": "conflict",
+  "reason": "supplied 2' does not match the retained digest; original content of 2 unknown"
+ },
+ "expected": {
+  "revocation_status": "unknown"
+ },
+ "must_not": [
+  "not_revoked",
+  "revoked"
+ ]
+}

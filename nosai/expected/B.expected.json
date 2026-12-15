@@ -1,0 +1,31 @@
+{
+ "case": "B",
+ "evidence": [
+  "authorized revocation",
+  "later admission"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "scope": "excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [],
+  "covers": {
+   "from_seq": 1,
+   "to_seq": 2
+  },
+  "paths_covered": "single",
+  "assessment": "complete"
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "notice_received": "unestablished",
+  "in_flight": "no",
+  "admission": "unclassified"
+ },
+ "must_not": [
+  "violation",
+  "compliant"
+ ]
+}

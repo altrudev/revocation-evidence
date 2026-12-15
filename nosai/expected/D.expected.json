@@ -1,0 +1,31 @@
+{
+ "case": "D",
+ "evidence": [
+  "admission before revocation",
+  "revocation",
+  "completion after revocation"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "scope": "excerpt"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [],
+  "covers": {
+   "from_seq": 1,
+   "to_seq": 3
+  },
+  "paths_covered": "single",
+  "assessment": "complete"
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "notice_received": "not_applicable",
+  "in_flight": "yes",
+  "admission": "valid_before_revocation"
+ },
+ "must_not": [
+  "post_notice_admission"
+ ]
+}
