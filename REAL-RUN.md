@@ -24,7 +24,7 @@ Each run's folder holds the receipt log exactly as the phone signed it, plus the
 
 I revoked at T = 13:12:18.865Z and signed with my passkey. The agent's two calls after T then ran: witness rows 576 and 577, at 13:13:13Z and 13:13:15Z.
 
-Umbrella's log for this run is perfectly valid and looks clean. It has a signed revocation and no admitted call after it, in fact no tool call at all. That's because the calls never reached Umbrella. Umbrella's approver link had dropped when I updated the app. Link asks every approver it has and takes the first answer, and I was a second approver through another app. I approved the cards there, including the two that came after the revocation.
+Umbrella's log for this run is perfectly valid and looks clean. It has a signed revocation and no admitted call after it, in fact no tool call at all. That's because the calls never reached Umbrella. I had uninstalled and reinstalled Umbrella on the phone, and the new install had no approver link, so Umbrella wasn't answering at the gate at all. Link asks every approver it has and takes the first answer, and I was a second approver through another app. I approved the cards there, including the two that came after the revocation.
 
 | Claim | Status |
 |---|---|
