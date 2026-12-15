@@ -23,7 +23,7 @@
    "point_log_from_seq": 1,
    "point_log_to_seq": 14
   },
-  "paths_covered": "single (only approver answering)",
+  "paths_covered": "single answering approver after T, but a second approver was still on the gate",
   "assessment": "complete"
  },
  "expected": {
@@ -35,5 +35,6 @@
  },
  "must_not": [
   "post_notice_admission"
- ]
+ ],
+ "note": "Gate log (Lullwire Link #13954, #13955): both calls after T 'denied by umbrella'. Umbrella answered first; the gate itself did not enforce the revocation. The terminal before T (#13953) was approved by the second approver."
 }
