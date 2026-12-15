@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Valentyn Rukhaylo (ALTRU.dev). MIT licence: see LICENSE.
+"""Revocation evidence: three separate claims, judged from synthetic inputs (stdlib only, offline).
+
+1. revocation_issued           the principal signed a timestamped revocation naming the agent
+2. revocation_enforced         after T the access layer refused the agent, new connections and open sessions alike
+3. no_effect_after_revocation  an independent append-only sink, live across T, shows no effect by the agent after T
+
+Each claim is ESTABLISHED, NOT_ESTABLISHED or CONTRADICTED, with findings saying why. None implies another.
+Inputs are assertions about evidence, not the evidence itself: this checks the claim logic, not signatures.
+Run: python3 -I check.py
+"""
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ESTABLISHED, NOT_ESTABLISHED, CONTRADICTED = "ESTABLISHED", "NOT_ESTABLISHED", "CONTRADICTED"
+
+
+class InvalidInput(ValueError):
+    """The case can't be judged: a field is missing or has the wrong type. Never a pass."""
+
+
+def _bool(obj, key, where):
+    if key not in obj:
+        raise InvalidInput(f"{where}.{key} is required")
+    if type(obj[key]) is not bool:
+        raise InvalidInput(f"{where}.{key} must be a JSON boolean")
+    return obj[key]
+
+
+def _obj(obj, key, where):
+    if key not in obj or not isinstance(obj[key], dict):
+        raise InvalidInput(f"{where}.{key} must be an object")
+    return obj[key]
+
+
+def _time(text, where):
+    if not isinstance(text, str) or not text.endswith("Z"):
+        raise InvalidInput(f"{where} must be an RFC 3339 UTC time ending in Z")
+    try:
+        return datetime.fromisoformat(text[:-1] + "+00:00")
+    except ValueError:
+        raise InvalidInput(f"{where} is not a time")
+
+
+def assess(case):
+    """{claim: {"status": ..., "findings": [...]}} for one case; raises InvalidInput when it can't be judged."""
+    if not isinstance(case, dict):
+        raise InvalidInput("a case is an object")
+    agent = case.get("agent")
+    if not isinstance(agent, str) or not agent:
+        raise InvalidInput("agent must be a non-empty string")
+    if "clock_skew_seconds" not in case or type(case["clock_skew_seconds"]) not in (int, float) or case["clock_skew_seconds"] < 0:
+        raise InvalidInput("clock_skew_seconds must be a number, 0 or more")
+    skew = timedelta(seconds=case["clock_skew_seconds"])
+
+    # Claim 1: the revocation itself.
+    rev = _obj(case, "revocation", "case")
+    t = _time(rev.get("time"), "revocation.time")
+    f1 = []
+    if not _bool(rev, "signed", "revocation"):
+        f1.append("unsigned_statement")
+    else:
+        if not _bool(rev, "signature_valid", "revocation"):
+            f1.append("signature_invalid")
+        if not _bool(rev, "signer_is_principal", "revocation"):
+            f1.append("unauthorized_revoker")
+        if not _bool(rev, "names_agent", "revocation"):
+            f1.append("names_another_agent")
+        if not _bool(rev, "time_fits_chain_and_key", "revocation"):
+            f1.append("statement_backdated")
+    claim1 = {"status": NOT_ESTABLISHED if f1 else ESTABLISHED, "findings": f1}
+
+    # Claim 2: what the access layer did with the agent's attempts after T.
+    attempts = case.get("attempts_after_revocation")
+    if not isinstance(attempts, list):
+        raise InvalidInput("attempts_after_revocation must be a list (empty when none were observed)")
+    f2, admitted, ambiguous, kinds = [], False, False, set()
+    for i, a in enumerate(attempts):
+        if not isinstance(a, dict):
+            raise InvalidInput(f"attempt {i} must be an object")
+        at = _time(a.get("time"), f"attempt {i}.time")
+        session = a.get("session")
+        if session not in ("new", "open"):
+            raise InvalidInput(f"attempt {i}.session must be new or open")
+        result = a.get("result")
+        if result not in ("refused", "admitted"):
+            raise InvalidInput(f"attempt {i}.result must be refused or admitted")
+        if at < t:
+            raise InvalidInput(f"attempt {i} is before the revocation")
+        kinds.add(session)
+        if result == "admitted":
+            if at <= t + skew:
+                ambiguous = True
+                f2.append(f"admitted_within_clock_skew_{session}")
+            else:
+                admitted = True
+                f2.append(f"admitted_{session}_after_revocation")
+    if admitted:
+        status2 = CONTRADICTED
+    elif ambiguous:
+        status2 = NOT_ESTABLISHED
+    elif not attempts:
+        status2 = NOT_ESTABLISHED
+        f2.append("no_attempt_observed")
+    elif kinds != {"new", "open"}:
+        status2 = NOT_ESTABLISHED
+        f2.append("open_session_not_tested" if "open" not in kinds else "new_connection_not_tested")
+    else:
+        status2 = ESTABLISHED
+    claim2 = {"status": status2, "findings": f2}
+
+    # Claim 3: the independent sink.
+    sink = _obj(case, "sink", "case")
+    rows = sink.get("rows")
+    if not isinstance(rows, list):
+        raise InvalidInput("sink.rows must be a list")
+    f3 = []
+    if not _bool(sink, "independent_of_access_layer", "sink"):
+        f3.append("sink_not_independent")
+    if not _bool(sink, "append_only_without_uniqueness", "sink"):
+        f3.append("sink_can_merge_or_edit_rows")
+    before = after_live = False
+    effect_after = effect_in_skew = False
+    for i, r in enumerate(rows):
+        if not isinstance(r, dict) or r.get("kind") not in ("effect", "heartbeat"):
+            raise InvalidInput(f"sink row {i} must be an object with kind effect or heartbeat")
+        at = _time(r.get("time"), f"sink row {i}.time")
+        if at < t - skew:
+            before = True
+        if at > t + skew:
+            after_live = True
+        if r["kind"] == "effect" and r.get("agent") == agent and at >= t - skew:
+            if at <= t + skew:
+                effect_in_skew = True
+            else:
+                effect_after = True
+    if effect_after:
+        f3.append("effect_after_revocation")
+    if effect_in_skew:
+        f3.append("effect_within_clock_skew")
+    if not (before and after_live):
+        f3.append("sink_not_shown_live_across_revocation")
+    if effect_after:
+        status3 = CONTRADICTED
+    elif f3:
+        status3 = NOT_ESTABLISHED
+    else:
+        status3 = ESTABLISHED
+    claim3 = {"status": status3, "findings": f3}
+
+    return {"revocation_issued": claim1, "revocation_enforced": claim2, "no_effect_after_revocation": claim3}
+
+
+def main():
+    cases = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
+    ids = [c["id"] for c in cases]
+    if len(ids) != len(set(ids)):
+        raise ValueError("case ids must be unique")
+    passed = 0
+    for c in cases:
+        want = c["expected"]
+        try:
+            got = assess(c["input"])
+        except InvalidInput as e:
+            got = {"invalid_input": str(e)}
+        ok = (got == want) if "invalid_input" not in want else ("invalid_input" in got)
+        print(("PASS " if ok else "FAIL ") + c["id"] + ("" if ok else f": got {got}, want {want}"))
+        passed += ok
+    print(f"{passed}/{len(cases)} cases")
+    raise SystemExit(0 if passed == len(cases) else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,25 @@
+# Revocation evidence: three claims, kept apart
+
+A case for the Open Evidence Lab (probityai/agent-evidence-vectors#352): what evidence shows that an AI agent's access was really revoked. Three claims, none implying another:
+
+1. **revocation_issued**: the principal signed a timestamped revocation naming the agent.
+2. **revocation_enforced**: after the revocation time T, the access layer refused the agent, for new connections and for a session already open.
+3. **no_effect_after_revocation**: an independent, append-only sink with no uniqueness constraint, shown live across T, records no effect by the agent after T.
+
+Each is `ESTABLISHED`, `NOT_ESTABLISHED` or `CONTRADICTED`, with findings saying why. Input that can't be judged is refused, never passed.
+
+## Files
+- `cases.json`: 12 synthetic cases (R0 to R9) and 4 invalid inputs (X1 to X4), reader-neutral, with expected results.
+- `check.py`: the claim logic, Python stdlib only. `python3 -I check.py` gives 16/16.
+- `test_check.py`: guards on the fixture: each change moves only its own claim, an empty sink after T never passes, missing fields are refused. `python3 -I -m unittest discover -v`.
+- `umbrella/`: one implementation's evidence read into the same claims. `read_umbrella.py` checks Umbrella's signed receipt log (P-256, hash chain), the principal's passkey signature on the revocation statement (WebAuthn, ES256) and the witness log's chain, then hands the facts to `check.py`. Needs `cryptography`. `unpack.py` turns the app's "Export evidence" file plus a copy of the witness rows into a run folder. `samples/` holds five runs made by Umbrella's real code with software keys in place of the phone's (`expected.json` in each); `cd umbrella && python3 -I -m unittest discover -v`.
+- `runs/` and `REAL-RUN.md`: two real runs on my phone (15 Dec 2026), each with its full signed receipt log, keys, witness snapshot and `expected.json`. Run a failed (the calls went around the logged enforcement point) and run b passed. Check one with `cd umbrella && python3 -I read_umbrella.py ../runs/2026-12-15-b`.
+
+## Limits
+- `cases.json` is synthetic: its inputs are assertions about evidence. It tests claim logic, not signatures.
+- The Umbrella samples are made by the author's code with software keys; they show the format and the reader, not a deployment.
+- In Umbrella, the enforcement receipts are signed by the enforcement point itself (the phone). Times come from the phone's and the witness server's clocks; `clock_skew_seconds` bounds what is judged near T.
+- Umbrella's phone filter works on host names: a connection opened before T isn't cut. Its claim 2 covers lookups and remote tool calls (decided per call).
+- This says nothing about what any bank or regulator accepts as evidence, and it isn't legal advice.
+
+MIT licence (LICENSE). Copyright (c) 2026 Valentyn Rukhaylo (ALTRU.dev).

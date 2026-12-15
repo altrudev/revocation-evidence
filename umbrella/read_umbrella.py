@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Valentyn Rukhaylo (ALTRU.dev). MIT licence: see ../LICENSE.
+"""Reads one Umbrella revocation run and judges the three claims with ../check.py.
+
+It checks the evidence itself, and only then hands check.py the facts it found:
+  - receipts.jsonl            Umbrella's receipt log (spec: github.com/altrudev/umbrella-receipts), every line's
+                              P-256 signature and the hash chain checked against receipt-public-key.txt
+  - principal-passkey.txt     the principal's passkey public key (SPKI, base64url), pinned out of band
+  - witness.json              the witness rows (GET https://altru.dev/witness/), chain checked
+  - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}
+
+Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder>
+"""
+import base64, hashlib, json, sys
+from pathlib import Path
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.serialization import load_der_public_key
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from check import InvalidInput, assess  # noqa: E402
+
+ZERO = "0" * 64
+STATEMENT_FIELDS = {"v", "agent", "manifest_hash", "revoked_at", "receipt_seq", "receipt_hash", "scope"}
+SESSION_CALLS = {"send_input", "read_session", "close_session"}  # calls into a terminal opened before (opening after T is refused)
+
+
+class Refused(Exception):
+    """The evidence itself doesn't hold together: nothing is judged from it."""
+
+
+def b64url(s):
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+def key(text):
+    k = load_der_public_key(b64url(text.strip()))
+    if not isinstance(k, ec.EllipticCurvePublicKey) or k.curve.name != "secp256r1":
+        raise Refused("not a P-256 public key")
+    return k
+
+
+def receipts(path, pub_text):
+    """Bodies of every receipt, after checking each signature and the chain; a torn last line is left out."""
+    pub = key(pub_text)
+    key_id = hashlib.sha256(b64url(pub_text.strip())).hexdigest()[:32]
+    out, prev = [], ZERO
+    data = path.read_bytes()
+    lines = data.split(b"\n")
+    if lines and lines[-1] == b"":
+        lines.pop()
+    elif lines:
+        lines.pop()  # torn
+    for n, raw in enumerate(lines, start=1):
+        outer = json.loads(raw)
+        body_text = outer["body"]
+        body = json.loads(body_text)
+        if body.get("seq") != n or body.get("prev") != prev or body.get("key") != key_id or body.get("alg") != "ecdsa-p256-sha256":
+            raise Refused(f"receipt {n}: the chain or key doesn't hold")
+        try:
+            pub.verify(b64url(outer["sig"]), body_text.encode("utf-8"), ec.ECDSA(hashes.SHA256()))
+        except InvalidSignature:
+            raise Refused(f"receipt {n}: signature doesn't verify")
+        out.append({"body": body, "hash": hashlib.sha256(raw).hexdigest()})
+        prev = out[-1]["hash"]
+    return out
+
+
+def witness_rows(path):
+    lines = [r["line"] for r in json.loads(path.read_text(encoding="utf-8"))["rows"]]
+    prev = ZERO
+    rows = []
+    for i, line in enumerate(lines, start=1):
+        row = json.loads(line)
+        if row.get("n") != i or row.get("prev") != prev:
+            raise Refused(f"witness row {i}: the chain doesn't hold (changed, removed or reordered rows)")
+        prev = hashlib.sha256(line.encode("utf-8")).hexdigest()
+        rows.append(row)
+    return rows
+
+
+def canonical(fields):
+    """RFC 8785 for a flat object of strings (same as Umbrella's RequestDigest)."""
+    def q(s):
+        return json.dumps(s, ensure_ascii=False)  # JSON escaping; other controls as lowercase \u00xx, as RFC 8785 wants
+    return "{" + ",".join(q(k) + ":" + q(fields[k]) for k in sorted(fields, key=lambda k: k.encode("utf-16-be"))) + "}"
+
+
+def signed_revocation(signed, rev, run, principal_text):
+    """The claim-1 facts for one revocation-signed receipt about revocation receipt `rev`."""
+    b = signed["body"]
+    st_text = b.get("statement", "")
+    st = json.loads(st_text)
+    facts = {"signed": True}
+    sig_ok = isinstance(st, dict) and set(st) == STATEMENT_FIELDS and canonical(st) == st_text
+    digest = hashlib.sha256(st_text.encode("utf-8")).digest()
+    try:
+        cdj = b64url(b["client_data_json"])
+        auth = b64url(b["authenticator_data"])
+        client = json.loads(cdj)
+        sig_ok = sig_ok and client.get("type") == "webauthn.get" and client.get("challenge") == base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+        sig_ok = sig_ok and auth[:32] == hashlib.sha256(run["rp_id"].encode()).digest() and (auth[32] & 0x05) == 0x05  # user present and verified
+        key(b["public_key"]).verify(b64url(b["signature"]), auth + hashlib.sha256(cdj).digest(), ec.ECDSA(hashes.SHA256()))
+    except (InvalidSignature, KeyError, ValueError, IndexError, Refused):
+        sig_ok = False
+    facts["signature_valid"] = bool(sig_ok)
+    facts["signer_is_principal"] = b64url(b.get("public_key", "")) == b64url(principal_text.strip())
+    facts["names_agent"] = isinstance(st, dict) and st.get("agent") == run["agent"]
+    rb = rev["body"]
+    facts["time_fits_chain_and_key"] = isinstance(st, dict) and st.get("receipt_seq") == str(rb["seq"]) and \
+        st.get("receipt_hash") == rev["hash"] and st.get("revoked_at") == rb["time"]
+    return facts
+
+
+def build_case(folder):
+    run = json.loads((folder / "run.json").read_text())
+    log = receipts(folder / "receipts.jsonl", (folder / "receipt-public-key.txt").read_text())
+    agent = run["agent"]
+    revs = [r for r in log if r["body"].get("agent") == agent and r["body"].get("rule") == "revoked"
+            and (r["body"].get("action") or {}).get("kind") == "manifest"]
+    if not revs:
+        raise Refused(f"no revocation of {agent} in the log")
+    rev = revs[-1]
+    t = rev["body"]["time"]
+    signed = [r for r in log if r["body"].get("rule") == "revocation-signed" and r["body"].get("ref") == rev["body"]["seq"]]
+    revocation = {"time": t, **(signed_revocation(signed[-1], rev, run, (folder / "principal-passkey.txt").read_text())
+                                if signed else {"signed": False})}
+
+    attempts, notes = [], []
+    for r in log:
+        b = r["body"]
+        if b["seq"] <= rev["body"]["seq"] or b.get("agent") != agent:
+            continue
+        kind = (b.get("action") or {}).get("kind")
+        if kind not in ("net", "tool") or b.get("decision") not in ("allow", "deny", "approved", "denied"):
+            continue
+        call = (b["action"].get("target") or "").split(" ")[1:2]
+        session = "open" if kind == "tool" and call and call[0] in SESSION_CALLS else "new"
+        attempts.append({"time": b["time"], "session": session, "result": "admitted" if b["decision"] in ("allow", "approved") else "refused"})
+    notes.append("phone apps: in host-names mode a connection opened before T isn't cut; the log can't show it (claim 2 covers lookups and remote tool calls)")
+
+    sink_rows = [{"time": w["t"], "kind": w["kind"], **({"agent": w["agent"]} if w.get("agent") else {})}
+                 for w in witness_rows(folder / "witness.json")]
+    case = {
+        "agent": run.get("witness_agent", agent),  # the agent's name in the sink
+        "clock_skew_seconds": run["clock_skew_seconds"],
+        "revocation": revocation,
+        "attempts_after_revocation": attempts,
+        "sink": {"independent_of_access_layer": True, "append_only_without_uniqueness": True, "rows": sink_rows},
+    }
+    return case, notes
+
+
+def main(argv):
+    if len(argv) != 2:
+        raise SystemExit("usage: read_umbrella.py <run folder>")
+    try:
+        case, notes = build_case(Path(argv[1]))
+        result = assess(case)
+    except (Refused, InvalidInput) as e:
+        print(json.dumps({"refused": str(e)}, indent=1))
+        raise SystemExit(2)
+    print(json.dumps({"result": result, "derived_input": case, "limits": notes + [
+        "the receipts are signed by the enforcement point itself (the phone), not by an independent party",
+        "times come from the phone's clock and the witness server's clock; clock_skew_seconds bounds what is judged near T",
+        "the witness runs on altru.dev: independent of the phone, not of its operator",
+    ]}, indent=1, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main(sys.argv)

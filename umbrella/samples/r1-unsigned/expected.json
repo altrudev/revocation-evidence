@@ -1,0 +1,1 @@
+{"revocation_issued":{"status":"NOT_ESTABLISHED","findings":["unsigned_statement"]},"revocation_enforced":{"status":"ESTABLISHED","findings":[]},"no_effect_after_revocation":{"status":"ESTABLISHED","findings":[]}}

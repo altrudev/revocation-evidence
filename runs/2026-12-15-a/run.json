@@ -1,0 +1,7 @@
+{
+ "agent": "claude-remote",
+ "witness_agent": "claude",
+ "rp_id": "altru.dev",
+ "clock_skew_seconds": 5,
+ "note": "exported from Umbrella 0.5.3 (14) at 2026-12-15T13:15:38.564387Z"
+}
