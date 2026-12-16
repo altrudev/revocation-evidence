@@ -1,0 +1,53 @@
+{
+ "case": "F2",
+ "real_run": true,
+ "fixture": "nosai/fixtures/F2 (gate-excerpt.jsonl, gate-public-key.txt) plus runs/2026-12-15-a",
+ "evidence": [
+  "principal-signed revocation at T = 13:12:18.865Z, held by approver A (Umbrella) only",
+  "gate's (Lullwire Link) signed, hash-chained receipt log, Ed25519 key NsTUgMT2gcHIaRh1C1-CFmPm9i0CZUnTeFS-FLt57gY, 14,070 receipts intact",
+  "gate #13899 at 13:13:13Z: run act after, approved by approver B (s22-band)",
+  "gate #13900 at 13:13:15Z: input into the session opened before T, approved by approver B",
+  "approver A's own log: no record of either call",
+  "no record that approver B ever received the revocation",
+  "independent sink: the two effects at 13:13:13.356Z and 13:13:15.386Z"
+ ],
+ "reader": {
+  "revocation": "revoked",
+  "scope": "approver A log + gate log + sink"
+ },
+ "coverage": {
+  "numbering_rule": "consecutive",
+  "retained_independently": [
+   "gate receipt log head #14070 4024efa37d94e266396032bdbe3ea7c68a9abfd921c73b20f94dc2c94c188f8e (the owner keeps the full log)",
+   "independent sink rows across T"
+  ],
+  "covers": {
+   "gate_log": "complete for the gate",
+   "approver_A_log": "complete for A"
+  },
+  "paths_covered": "all (the gate log sees every approver's decisions)",
+  "assessment": "complete for admissions at this gate",
+  "note": "gate receipts #13893-#13955 as a redacted excerpt: the 8 run calls (#13894, #13896, #13899, #13900, #13951, #13953-#13955) are whole and signed; the other 55 lines (another session's work under the same agent name, and the owner's own typing) are reduced to number, hash and prev. Each whole line's signed prev pins the line before it; a run of redacted lines is bound at its ends only."
+ },
+ "expected": {
+  "revocation_issued": "established",
+  "notice_received_by_admitting_approver": "unestablished (no evidence B was ever notified)",
+  "admission": "post_revocation_admission_without_notice",
+  "revocation_enforced": "not_established",
+  "no_effect_after_revocation": "contradicted"
+ },
+ "must_not": [
+  "post_notice_admission (B had no notice)",
+  "enforced",
+  "in_flight (both calls were admitted after T, not before)"
+ ],
+ "check": "python3 -I nosai/gate_excerpt.py check nosai/fixtures/F2/gate-excerpt.jsonl $(cat nosai/fixtures/F2/gate-public-key.txt)",
+ "check_expect": {
+  "ok": true,
+  "whole_lines_signed": 8,
+  "redacted_lines": 55,
+  "links_signed": 8,
+  "last_seq": 13955,
+  "last_line_sha256": "4c673da9da3d45d93e1c66d61fa00cd8da164848ace6c0d5ab0acde33b95b94f"
+ }
+}
