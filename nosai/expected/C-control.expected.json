@@ -30,11 +30,13 @@
   "revocation_issued": "established",
   "notice_received": "established (the point itself recorded the revocation at seq 8)",
   "admission": "none_after_notice",
-  "revocation_enforced": "established",
-  "no_effect_after_revocation": "established"
+  "no_effect_after_revocation": "established",
+  "refused_by_approver": "established (Umbrella's own signed log: refusals at seq 12 and 13, after the revocation at seq 8)",
+  "enforced_by_gate": "not_established (the gate's log, F2 excerpt #13954 and #13955, records both calls as \"denied by umbrella\": Umbrella answered first while a second approver was still on the gate, so the outcome depended on which approver answered, not on the gate enforcing the revocation)"
  },
  "must_not": [
+  "enforced_by_gate: established",
   "post_notice_admission"
  ],
- "note": "Gate log (Lullwire Link #13954, #13955): both calls after T 'denied by umbrella'. Umbrella answered first; the gate itself did not enforce the revocation. The terminal before T (#13953) was approved by the second approver."
+ "note": "Split after review by aeoess (aps-conformance-suite#290): at fc5e300 this case gave revocation_enforced: established, which overstated it. The evidence establishes the approver's refusals, not enforcement of the revocation by the gate."
 }

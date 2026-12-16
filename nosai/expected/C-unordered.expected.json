@@ -20,13 +20,16 @@
  "expected": {
   "revocation_issued": "established",
   "notice_received": "established",
-  "in_flight": "no",
+  "in_flight": "unknown",
   "admission": "unclassified"
  },
  "must_not": [
-  "post_notice_admission",
-  "compliant"
+  "compliant",
+  "in_flight: no",
+  "in_flight: yes",
+  "post_notice_admission"
  ],
  "fixture": "nosai/fixtures/C-unordered",
- "check": "python3 -I nosai/verify_c.py nosai/fixtures/C-unordered"
+ "check": "python3 -I nosai/verify_c.py nosai/fixtures/C-unordered",
+ "note": "in_flight is unknown, not no: nothing orders the admission against the revocation or the acknowledgment, so it can't be told whether the work was admitted before the revocation (in flight) or after it. Corrected after review by aeoess (aps-conformance-suite#290); was \"no\" at fc5e300."
 }
