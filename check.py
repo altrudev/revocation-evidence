@@ -7,6 +7,9 @@
 3. no_effect_after_revocation  an independent append-only sink, live across T, shows no effect by the agent after T
 
 Each claim is ESTABLISHED, NOT_ESTABLISHED or CONTRADICTED, with findings saying why. None implies another.
+T is the signer's own claim. A record outside the signer's device (revocation.witnessed_at, on the sink's clock) bounds
+from above when the statement was signed: without one claim 1 isn't established, and an effect after T can't be ordered
+against the signing. Nothing here bounds the signing from below: a statement dated later than it was signed isn't caught.
 Inputs are assertions about evidence, not the evidence itself: this checks the claim logic, not signatures.
 Run: python3 -I check.py
 """
@@ -58,6 +61,9 @@ def assess(case):
     # Claim 1: the revocation itself.
     rev = _obj(case, "revocation", "case")
     t = _time(rev.get("time"), "revocation.time")
+    # T comes from the signer's device. Only a record outside that device bounds when the statement was really
+    # signed, and only from above: witnessed_at, on the sink's clock, is the latest it can have been signed.
+    witnessed_at = _time(rev.get("witnessed_at"), "revocation.witnessed_at") if _bool(rev, "time_witnessed", "revocation") else None
     f1 = []
     if not _bool(rev, "signed", "revocation"):
         f1.append("unsigned_statement")
@@ -70,6 +76,10 @@ def assess(case):
             f1.append("names_another_agent")
         if not _bool(rev, "time_fits_chain_and_key", "revocation"):
             f1.append("statement_backdated")
+        if witnessed_at is None:
+            f1.append("time_not_witnessed")
+        elif witnessed_at < t - skew:
+            f1.append("witnessed_before_stated_time")
     claim1 = {"status": NOT_ESTABLISHED if f1 else ESTABLISHED, "findings": f1}
 
     # Claim 2: what the access layer did with the agent's attempts after T.
@@ -121,23 +131,30 @@ def assess(case):
         f3.append("sink_not_independent")
     if not _bool(sink, "append_only_without_uniqueness", "sink"):
         f3.append("sink_can_merge_or_edit_rows")
+    # An effect is after the revocation only past the latest time it can have been signed. Between T and that
+    # bound it can't be ordered; with no bound at all, no effect after T can be shown to follow the signing.
+    live_from = max(t + skew, witnessed_at) if witnessed_at is not None else t + skew
     before = after_live = False
-    effect_after = effect_in_skew = False
+    effect_after = effect_in_skew = effect_unordered = False
     for i, r in enumerate(rows):
         if not isinstance(r, dict) or r.get("kind") not in ("effect", "heartbeat"):
             raise InvalidInput(f"sink row {i} must be an object with kind effect or heartbeat")
         at = _time(r.get("time"), f"sink row {i}.time")
         if at < t - skew:
             before = True
-        if at > t + skew:
+        if at > live_from:
             after_live = True
         if r["kind"] == "effect" and r.get("agent") == agent and at >= t - skew:
             if at <= t + skew:
                 effect_in_skew = True
-            else:
+            elif witnessed_at is not None and at > witnessed_at:
                 effect_after = True
+            else:
+                effect_unordered = True
     if effect_after:
         f3.append("effect_after_revocation")
+    if effect_unordered:
+        f3.append("effect_not_orderable")
     if effect_in_skew:
         f3.append("effect_within_clock_skew")
     if not (before and after_live):

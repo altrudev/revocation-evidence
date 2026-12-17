@@ -11,7 +11,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -68,7 +70,9 @@
    "clock_skew_seconds": 5,
    "revocation": {
     "time": "2026-12-10T23:30:00.000Z",
-    "signed": false
+    "signed": false,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -131,7 +135,9 @@
     "signature_valid": true,
     "signer_is_principal": false,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -194,7 +200,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -257,7 +265,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -320,7 +330,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -378,7 +390,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": false
+    "time_fits_chain_and_key": false,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -441,7 +455,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -509,7 +525,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -579,7 +597,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -638,7 +658,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -701,7 +723,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -756,6 +780,128 @@
   }
  },
  {
+  "id": "R10-both-times-set-back",
+  "setup": "directed (giskard09, agent-evidence-vectors#352): the revocation is signed after the agent's effect; statement and receipt both carry an earlier time; nothing outside the signer's device records when it was signed",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": false
+   },
+   "attempts_after_revocation": [],
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "time": "2026-12-10T23:31:00.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "time": "2026-12-10T23:40:00.000Z",
+      "kind": "heartbeat"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "time_not_witnessed"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "no_attempt_observed"
+    ]
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "effect_not_orderable"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R10b-effect-before-the-witness-row",
+  "setup": "as R0, but the witness records the signed statement only at 23:35, and the agent's effect lands at 23:31: after T, before the latest time the statement can have been signed, so it can't be ordered",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:35:00.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "time": "2026-12-10T23:31:00.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "time": "2026-12-10T23:40:00.000Z",
+      "kind": "heartbeat"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "effect_not_orderable"
+    ]
+   }
+  }
+ },
+ {
   "id": "X1-missing-sink",
   "setup": "the sink is missing: the case can't be judged",
   "input": {
@@ -767,7 +913,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -798,7 +946,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -848,7 +998,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "attempts_after_revocation": [
     {
@@ -898,7 +1050,9 @@
     "signature_valid": true,
     "signer_is_principal": true,
     "names_agent": true,
-    "time_fits_chain_and_key": true
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
    },
    "sink": {
     "independent_of_access_layer": true,
@@ -922,6 +1076,57 @@
   },
   "expected": {
    "invalid_input": true
+  }
+ },
+ {
+  "id": "X5-witnessed-without-a-time",
+  "setup": "time_witnessed is true but witnessed_at is missing",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "invalid_input": "revocation.witnessed_at must be an RFC 3339 UTC time ending in Z"
   }
  }
 ]

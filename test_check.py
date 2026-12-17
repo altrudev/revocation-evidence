@@ -37,12 +37,15 @@ class FixtureTest(unittest.TestCase):
                     self.assertEqual([], changed)
                 elif c["id"] == "R6-within-clock-skew":
                     self.assertEqual(["revocation_enforced", "no_effect_after_revocation"], changed)
+                elif c["id"] == "R10-both-times-set-back":
+                    self.assertEqual(list(CLAIMS), changed)  # a directed case, kept as its author wrote it
                 else:
                     self.assertEqual(1, len(changed), changed)
 
     def test_a_missing_field_is_refused_not_judged(self):
         base = next(c for c in CASES if c["id"] == "R0-positive-control")["input"]
         for path in (("agent",), ("clock_skew_seconds",), ("revocation",), ("revocation", "time"), ("revocation", "signed"),
+                     ("revocation", "time_witnessed"), ("revocation", "witnessed_at"),
                      ("sink", "rows"), ("sink", "independent_of_access_layer")):
             broken = copy.deepcopy(base)
             target = broken
@@ -57,6 +60,29 @@ class FixtureTest(unittest.TestCase):
         base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
         base["sink"]["rows"] = [r for r in base["sink"]["rows"] if r["time"] < base["revocation"]["time"]]
         self.assertEqual(NOT_ESTABLISHED, assess(base)["no_effect_after_revocation"]["status"])
+
+    def test_only_a_witness_row_before_an_effect_orders_it_after_the_revocation(self):
+        # The same effect, 23:31:30: after the witness row it contradicts claim 3; before it, or with no witness row
+        # at all, it can't be ordered against the signing, whatever T says.
+        base = copy.deepcopy(next(c for c in CASES if c["id"] == "R5-refused-but-effect-landed")["input"])
+        self.assertEqual(CONTRADICTED, assess(base)["no_effect_after_revocation"]["status"])
+        base["revocation"]["witnessed_at"] = "2026-12-10T23:31:45.000Z"
+        self.assertEqual(["effect_not_orderable"], assess(base)["no_effect_after_revocation"]["findings"])
+        base["revocation"]["time_witnessed"] = False
+        del base["revocation"]["witnessed_at"]
+        got = assess(base)
+        self.assertEqual(["effect_not_orderable"], got["no_effect_after_revocation"]["findings"])
+        self.assertEqual(["time_not_witnessed"], got["revocation_issued"]["findings"])
+
+    def test_the_sink_must_be_live_after_the_witness_row(self):
+        base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
+        base["revocation"]["witnessed_at"] = "2026-12-10T23:33:00.000Z"  # after the last heartbeat (23:32)
+        self.assertEqual(["sink_not_shown_live_across_revocation"], assess(base)["no_effect_after_revocation"]["findings"])
+
+    def test_a_witness_row_well_before_the_stated_time_is_flagged(self):
+        base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
+        base["revocation"]["witnessed_at"] = "2026-12-10T23:29:00.000Z"
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["witnessed_before_stated_time"]}, assess(base)["revocation_issued"])
 
 
 if __name__ == "__main__":

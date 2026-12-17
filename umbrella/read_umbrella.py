@@ -6,7 +6,10 @@ It checks the evidence itself, and only then hands check.py the facts it found:
   - receipts.jsonl            Umbrella's receipt log (spec: github.com/altrudev/umbrella-receipts), every line's
                               P-256 signature and the hash chain checked against receipt-public-key.txt
   - principal-passkey.txt     the principal's passkey public key (SPKI, base64url), pinned out of band
-  - witness.json              the witness rows (GET https://altru.dev/witness/), chain checked
+  - witness.json              the witness rows (GET https://altru.dev/witness/), chain checked. An "anchor" row whose
+                              ref is the SHA-256 of the revocation's signed receipt line (the revocation receipt's,
+                              when unsigned) bounds from above when the revocation was really signed: the receipt
+                              can't be hashed before the passkey signature in it exists
   - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}
 
 Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder>
@@ -141,8 +144,15 @@ def build_case(folder):
         attempts.append({"time": b["time"], "session": session, "result": "admitted" if b["decision"] in ("allow", "approved") else "refused"})
     notes.append("phone apps: in host-names mode a connection opened before T isn't cut; the log can't show it (claim 2 covers lookups and remote tool calls)")
 
-    sink_rows = [{"time": w["t"], "kind": w["kind"], **({"agent": w["agent"]} if w.get("agent") else {})}
-                 for w in witness_rows(folder / "witness.json")]
+    wrows = witness_rows(folder / "witness.json")
+    anchored = (signed[-1] if signed else rev)["hash"]
+    anchors = [w["t"] for w in wrows if w.get("kind") == "anchor" and w.get("ref") == anchored]
+    revocation["time_witnessed"] = bool(anchors)
+    if anchors:
+        revocation["witnessed_at"] = min(anchors)  # the first time it was seen; the witness's clock, like the sink rows
+    # Any witness row shows the sink was live; only effects are judged as effects.
+    sink_rows = [{"time": w["t"], "kind": "effect" if w["kind"] == "effect" else "heartbeat",
+                  **({"agent": w["agent"]} if w.get("agent") else {})} for w in wrows]
     case = {
         "agent": run.get("witness_agent", agent),  # the agent's name in the sink
         "clock_skew_seconds": run["clock_skew_seconds"],
@@ -165,6 +175,7 @@ def main(argv):
     print(json.dumps({"result": result, "derived_input": case, "limits": notes + [
         "the receipts are signed by the enforcement point itself (the phone), not by an independent party",
         "times come from the phone's clock and the witness server's clock; clock_skew_seconds bounds what is judged near T",
+        "T is the phone's own claim; an anchor row bounds the signing from above only, and only against the phone, not the witness's operator",
         "the witness runs on altru.dev: independent of the phone, not of its operator",
     ]}, indent=1, ensure_ascii=False))
 

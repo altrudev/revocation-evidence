@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Valentyn Rukhaylo (ALTRU.dev). MIT licence: see ../LICENSE.
 """The reader against Umbrella-format sample runs. Run from this folder: python3 -I -m unittest discover -v"""
-import json, shutil, tempfile, unittest
+import hashlib, json, shutil, tempfile, unittest
 from pathlib import Path
 
 from read_umbrella import Refused, build_case
@@ -46,6 +46,41 @@ class ReaderTest(unittest.TestCase):
             (run / "principal-passkey.txt").write_text(other)
         case, _ = build_case(self.tampered(swap))
         self.assertEqual({"status": "NOT_ESTABLISHED", "findings": ["unauthorized_revoker"]}, assess(case)["revocation_issued"])
+
+    def rewitness(self, run, change):
+        """Changes the witness rows with `change(rows)`, then rebuilds their chain (as the witness's operator could)."""
+        p = run / "witness.json"
+        rows = [json.loads(r["line"]) for r in json.loads(p.read_text())["rows"]]
+        rows = change(rows)
+        prev, lines = "0" * 64, []
+        for n, row in enumerate(rows, start=1):
+            row.update(n=n, prev=prev)
+            line = json.dumps(row, separators=(",", ":"))
+            lines.append({"line": line})
+            prev = hashlib.sha256(line.encode()).hexdigest()
+        p.write_text(json.dumps({"rows": lines}))
+
+    def test_without_the_anchor_row_claim_1_is_not_established_and_the_effect_is_not_orderable(self):
+        run = self.tampered(lambda r: None)
+        shutil.rmtree(run)
+        shutil.copytree(SAMPLES / "r5-effect-after-revocation", run)
+        self.rewitness(run, lambda rows: [r for r in rows if r["kind"] != "anchor"])
+        got = assess(build_case(run)[0])
+        self.assertEqual(["time_not_witnessed"], got["revocation_issued"]["findings"])
+        self.assertEqual(["effect_not_orderable"], got["no_effect_after_revocation"]["findings"])
+
+    def test_an_anchor_of_the_unsigned_receipt_does_not_bound_the_signature(self):
+        # The revocation receipt exists before the passkey signs; only the signed receipt's hash bounds the signing.
+        def swap(rows):
+            log = (SAMPLES / "r0-signed-and-enforced" / "receipts.jsonl").read_bytes().split(b"\n")
+            revoked = next(line for line in log if b'\\"rule\\":\\"revoked\\"' in line)
+            for r in rows:
+                if r["kind"] == "anchor":
+                    r["ref"] = hashlib.sha256(revoked).hexdigest()
+            return rows
+        run = self.tampered(lambda r: self.rewitness(r, swap))
+        case, _ = build_case(run)
+        self.assertFalse(case["revocation"]["time_witnessed"])
 
     def test_the_open_session_call_is_counted_as_open(self):
         case, _ = build_case(SAMPLES / "r0-signed-and-enforced")

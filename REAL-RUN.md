@@ -4,6 +4,18 @@ Everything else in this repo is synthetic or made with software keys. These are 
 
 The first run failed, and the evidence says so. The second one passed. I'm publishing both, because the failure is the more instructive of the two.
 
+## Re-read on 17 December: T was never witnessed
+
+giskard09 showed (agent-evidence-vectors#352, case R10 in `cases.json`) that a revocation signed late, with its statement and receipt both dated earlier, read exactly like these runs: T and the receipt's time both come from the phone, and nothing outside it recorded when the statement was signed. The reader now asks for that record, a witness row holding the hash of the signed revocation receipt, and these runs have none. Their `expected.json` now says:
+
+| Claim | Run 2 (b) | Run 1 (a) |
+|---|---|---|
+| revocation_issued | NOT_ESTABLISHED (`time_not_witnessed`) | NOT_ESTABLISHED (`time_not_witnessed`) |
+| revocation_enforced | ESTABLISHED | NOT_ESTABLISHED (`no_attempt_observed`) |
+| no_effect_after_revocation | ESTABLISHED | NOT_ESTABLISHED (`effect_not_orderable`) |
+
+Run 1's two effects landed 55 seconds after the stated T, but nothing outside my phone shows the revocation was signed before them, so they no longer count as after it. I don't think these runs were backdated; the point is that their evidence can't show they weren't. The tables below are as first published (reader at 72ec35b). The next runs will have the witness row.
+
 Each run's folder holds the receipt log exactly as the phone signed it, plus the public keys. Before each run I started a fresh receipt log, so it contains nothing but the run. Each new log's first receipt (`log-restart`, rule `person-started`) names the log before it and gives that log's last hash, so the two runs are joined end to end. Run 2's first receipt points to run 1's last receipt, `c7c8f231…`.
 
 ## Run 2: passed (`runs/2026-12-15-b/`)
@@ -49,7 +61,7 @@ Umbrella's log for this run is perfectly valid and looks clean. It has a signed 
 ## Limits (in addition to those in README.md)
 
 - The enforcement receipts are signed by the enforcement point itself, which is the phone. Nothing independent countersigns them.
-- The times come from the phone's clock and the witness server's clock. T comes from the phone; nothing like RFC 3161 anchors it yet.
+- The times come from the phone's clock and the witness server's clock. T comes from the phone; in these runs nothing outside it bounds when the revocation was signed (see the re-read above). An anchor row on my witness bounds it against the phone, not against me; that would take a third-party timestamp such as RFC 3161.
 - I run the witness. It's independent of the phone, but not of me.
 - One person, one phone, one agent, one morning. This is a worked example, not a measurement.
 
