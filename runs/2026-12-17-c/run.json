@@ -1,0 +1,8 @@
+{
+ "agent": "band-test",
+ "witness_agent": "claude",
+ "rp_id": "altru.dev",
+ "clock_skew_seconds": 5,
+ "note": "exported from Umbrella 0.6.1 (20) at 2026-12-17T19:38:48.924500Z; receipts 1-7 of the export (8, a post-quantum seal made after, left out); gate log copied from the test band's gate on vps-377a113a",
+ "gate_agent": "Claude"
+}
