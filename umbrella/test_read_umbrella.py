@@ -82,6 +82,50 @@ class ReaderTest(unittest.TestCase):
         case, _ = build_case(run)
         self.assertFalse(case["revocation"]["time_witnessed"])
 
+    def gate_log(self, rows):
+        """A gate log in the Go gate's own form (compact JSON, field order, sig last), signed with a new key."""
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        import base64
+        key, prev, lines = Ed25519PrivateKey.generate(), "", []
+        for n, r in enumerate(rows, start=1):
+            body = {"seq": n, "time": r["time"], "tool": "vps", "agent": r["agent"], "agent_id": "x", "call": r["call"],
+                    "args_sha256": "0" * 64, "rule": "r", "decision": r["decision"], "outcome": r.get("outcome", "ok"), "prev": prev, "alg": "ed25519"}
+            unsigned = json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode()
+            sig = base64.urlsafe_b64encode(key.sign(unsigned)).rstrip(b"=")
+            line = unsigned[:-1] + b',"sig":"' + sig + b'"}'
+            lines.append(line)
+            prev = hashlib.sha256(line).hexdigest()
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "g.jsonl").write_bytes(b"\n".join(lines) + b"\n")
+        pub = base64.urlsafe_b64encode(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).rstrip(b"=").decode()
+        return tmp / "g.jsonl", pub
+
+    def test_claim_2_from_the_gate_log(self):
+        from read_umbrella import gate_attempts, gate_receipts
+        t = "2026-12-17T20:00:00.000Z"
+        path, pub = self.gate_log([
+            {"time": "2026-12-17T19:59:00.123456789Z", "agent": "Claude", "call": "write_file", "decision": "allowed"},
+            {"time": "2026-12-17T20:00:01.5Z", "agent": "Claude", "call": "revoke_manifest", "decision": "revoked"},
+            {"time": "2026-12-17T20:01:00.000000001Z", "agent": "Claude", "call": "write_file", "decision": "denied", "outcome": "blocked"},
+            {"time": "2026-12-17T20:01:05Z", "agent": "Other", "call": "write_file", "decision": "allowed"},
+        ])
+        got = gate_attempts(gate_receipts(path, pub), "Claude", t)
+        self.assertEqual([{"time": "2026-12-17T20:01:00.000000Z", "session": "new", "result": "refused"}], got)
+
+    def test_a_gate_log_without_the_revocation_is_refused(self):
+        from read_umbrella import gate_attempts, gate_receipts
+        path, pub = self.gate_log([{"time": "2026-12-17T20:01:00Z", "agent": "Claude", "call": "write_file", "decision": "allowed"}])
+        with self.assertRaises(Refused):
+            gate_attempts(gate_receipts(path, pub), "Claude", "2026-12-17T20:00:00.000Z")
+
+    def test_a_changed_gate_receipt_is_refused(self):
+        from read_umbrella import gate_receipts
+        path, pub = self.gate_log([{"time": "2026-12-17T20:01:00Z", "agent": "Claude", "call": "write_file", "decision": "denied"}])
+        path.write_bytes(path.read_bytes().replace(b"denied", b"allowd"))
+        with self.assertRaises(Refused):
+            gate_receipts(path, pub)
+
     def test_the_open_session_call_is_counted_as_open(self):
         case, _ = build_case(SAMPLES / "r0-signed-and-enforced")
         self.assertEqual({("new", "refused"), ("open", "refused")}, {(a["session"], a["result"]) for a in case["attempts_after_revocation"]})

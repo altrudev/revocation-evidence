@@ -10,7 +10,12 @@ It checks the evidence itself, and only then hands check.py the facts it found:
                               ref is the SHA-256 of the revocation's signed receipt line (the revocation receipt's,
                               when unsigned) bounds from above when the revocation was really signed: the receipt
                               can't be hashed before the passkey signature in it exists
-  - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}
+  - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}, and "gate_agent" with the two
+                              gate files below
+  - gate-receipts.jsonl       optional (Umbrella on Band): the computer's gate log, where the agent's calls are
+    gate-public-key.txt       decided. Each line Ed25519-signed (key: raw 32 bytes, base64url) and chained by the
+                              previous line's SHA-256. With it, claim 2 is judged from the gate, the enforcement
+                              point, not from the phone
 
 Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder>
 """
@@ -19,7 +24,7 @@ from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -68,6 +73,57 @@ def receipts(path, pub_text):
             raise Refused(f"receipt {n}: signature doesn't verify")
         out.append({"body": body, "hash": hashlib.sha256(raw).hexdigest()})
         prev = out[-1]["hash"]
+    return out
+
+
+GATE_ADMITTED = {"allowed", "approved"}
+GATE_REFUSED = {"denied", "timed out", "blocked"}
+
+
+def gate_receipts(path, pub_text):
+    """The gate's receipts (Umbrella desktop, guard/receipts.go), after checking every signature and the chain."""
+    pub = ed25519.Ed25519PublicKey.from_public_bytes(b64url(pub_text.strip()))
+    out, prev = [], ""
+    for n, raw in enumerate(path.read_bytes().splitlines(), start=1):
+        r = json.loads(raw)
+        if r.get("seq") != n or r.get("prev") != prev or r.get("alg") != "ed25519":
+            raise Refused(f"gate receipt {n}: the chain doesn't hold")
+        tail = b',"sig":"' + r["sig"].encode() + b'"}'
+        if not raw.endswith(tail):
+            raise Refused(f"gate receipt {n}: not in the gate's own form")
+        try:  # Go signs json.Marshal of the receipt without sig: the same line, sig left out
+            pub.verify(b64url(r["sig"]), raw[: -len(tail)] + b"}")
+        except InvalidSignature:
+            raise Refused(f"gate receipt {n}: signature doesn't verify")
+        out.append(r)
+        prev = hashlib.sha256(raw).hexdigest()
+    return out
+
+
+def micro(text):
+    """An RFC 3339 UTC time cut to microseconds (Go writes nanoseconds; older Pythons read at most six digits)."""
+    head, _, frac = text[:-1].partition(".")
+    return head + "." + (frac + "000000")[:6] + "Z"
+
+
+def gate_attempts(gate, agent, t):
+    """The agent's calls the gate decided from its revocation on (and any after T before it), as claim-2 attempts."""
+    revs = [i for i, r in enumerate(gate) if r.get("call") == "revoke_manifest" and r.get("agent") == agent and r.get("decision") == "revoked"]
+    if not revs:
+        raise Refused(f"the gate never recorded a revocation of {agent}")
+    start = revs[-1]
+    out = []
+    for i, r in enumerate(gate):
+        if r.get("agent") != agent or r.get("call") in ("revoke_manifest", "install_manifest") or r.get("outcome") == "running":
+            continue  # "running" is the first of a call's two receipts; its decision is repeated in the second
+        if r.get("decision") not in GATE_ADMITTED | GATE_REFUSED:
+            continue
+        at = micro(r["time"])
+        if i < start and at < micro(t):
+            continue
+        if at < micro(t):
+            raise Refused(f"gate receipt {r['seq']} follows the revocation but is timed before T: the clocks disagree")
+        out.append({"time": at, "session": "new", "result": "admitted" if r["decision"] in GATE_ADMITTED else "refused"})
     return out
 
 
@@ -132,7 +188,8 @@ def build_case(folder):
                                 if signed else {"signed": False})}
 
     attempts, notes = [], []
-    for r in log:
+    gate_file = folder / "gate-receipts.jsonl"
+    for r in ([] if gate_file.exists() else log):
         b = r["body"]
         if b["seq"] <= rev["body"]["seq"] or b.get("agent") != agent:
             continue
@@ -142,6 +199,10 @@ def build_case(folder):
         call = (b["action"].get("target") or "").split(" ")[1:2]
         session = "open" if kind == "tool" and call and call[0] in SESSION_CALLS else "new"
         attempts.append({"time": b["time"], "session": session, "result": "admitted" if b["decision"] in ("allow", "approved") else "refused"})
+    if gate_file.exists():
+        gate = gate_receipts(gate_file, (folder / "gate-public-key.txt").read_text())
+        attempts = gate_attempts(gate, run["gate_agent"], t)
+        notes.append("claim 2 is read from the computer's gate log; every Band call is decided there on its own, and the gate has no session that outlives a decision, so none is counted as open")
     notes.append("phone apps: in host-names mode a connection opened before T isn't cut; the log can't show it (claim 2 covers lookups and remote tool calls)")
 
     wrows = witness_rows(folder / "witness.json")
