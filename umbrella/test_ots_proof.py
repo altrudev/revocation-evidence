@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Valentyn Rukhaylo (ALTRU.dev). MIT licence: see ../LICENSE.
+"""ots_proof.py and the reader's bitcoin_bound, against run c's real proofs. Run from this folder: python3 -I -m unittest discover -v"""
+import json, shutil, tempfile, unittest
+from pathlib import Path
+
+from ots_proof import BadProof, read
+from read_umbrella import Refused, bitcoin_bound, build_case
+
+RUN_C = Path(__file__).resolve().parent.parent / "runs" / "2026-12-17-c"
+OTS = RUN_C / "ots"
+HEADERS = json.loads((OTS / "bitcoin-headers.json").read_text())
+BLOCK_HASH = "000000000000000000005f2224a91ff4e790955da9c1582414e4445bd0e15c69"
+
+
+class ProofTest(unittest.TestCase):
+    def proof(self, name="row-906.json"):
+        return (OTS / (name + ".ots")).read_bytes(), (OTS / name).read_bytes()
+
+    def test_both_real_proofs_reach_block_980615(self):
+        for name in ("row-906.json", "receipt-7.jsonl"):
+            with self.subTest(name):
+                res = read(*self.proof(name), HEADERS)
+                self.assertEqual([980615], [b["height"] for b in res["bitcoin"]])
+                self.assertEqual(BLOCK_HASH, res["bitcoin"][0]["block_hash"])
+
+    def test_other_bytes_are_refused(self):
+        p, f = self.proof()
+        with self.assertRaisesRegex(BadProof, "other bytes"):
+            read(p, f + b" ", HEADERS)
+
+    def test_a_different_header_is_refused(self):
+        p, f = self.proof()
+        h = bytearray(bytes.fromhex(HEADERS["980615"]))
+        h[40] ^= 1  # inside the merkle root
+        with self.assertRaisesRegex(BadProof, "merkle root"):
+            read(p, f, {"980615": h.hex()})
+
+    def test_without_the_pinned_header_it_is_refused(self):
+        with self.assertRaisesRegex(BadProof, "no pinned header"):
+            read(*self.proof(), {})
+
+    def test_a_changed_or_cut_proof_is_refused(self):
+        p, f = self.proof()
+        with self.assertRaises(BadProof):
+            read(p[:-5], f, HEADERS)
+        bad = bytearray(p)
+        bad[-40] ^= 0x55  # somewhere in the path: either malformed or no longer reaches the root
+        with self.assertRaises(BadProof):
+            read(bytes(bad), f, HEADERS)
+
+    def test_not_a_proof(self):
+        with self.assertRaisesRegex(BadProof, "not an OpenTimestamps proof"):
+            read(b"hello", b"", HEADERS)
+
+
+class ReaderBoundTest(unittest.TestCase):
+    def copy(self):
+        tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(RUN_C, tmp / "run")
+        return tmp / "run"
+
+    def bound(self, run):
+        facts = {}
+        build_case(run, facts)
+        return bitcoin_bound(run, facts["anchored"], facts["t"])
+
+    def test_run_c_bound(self):
+        b = self.bound(RUN_C)
+        self.assertEqual((980615, "2026-12-18T02:09:04Z", 23538), (b["block"], b["header_time"], b["after_t_seconds"]))
+        self.assertEqual({"signed revocation receipt", "witness anchor row 906"}, {p["covers"] for p in b["proofs"]})
+
+    def test_no_ots_folder_means_no_bound(self):
+        run = self.copy()
+        shutil.rmtree(run / "ots")
+        self.assertIsNone(self.bound(run))
+
+    def test_a_proof_of_unrelated_bytes_is_refused(self):
+        run = self.copy()
+        shutil.copy(OTS / "row-906.json.ots", run / "ots" / "other.json.ots")
+        (run / "ots" / "other.json").write_bytes((OTS / "row-906.json").read_bytes())
+        (run / "ots" / "row-906.json").write_bytes(b"{}")  # the original pair now covers other bytes
+        with self.assertRaises(Refused):
+            self.bound(run)
+
+    def test_a_proof_without_its_file_is_refused(self):
+        run = self.copy()
+        (run / "ots" / "receipt-7.jsonl").unlink()
+        with self.assertRaisesRegex(Refused, "missing"):
+            self.bound(run)
+
+
+if __name__ == "__main__":
+    unittest.main()

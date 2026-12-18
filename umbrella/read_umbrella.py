@@ -16,10 +16,15 @@ It checks the evidence itself, and only then hands check.py the facts it found:
     gate-public-key.txt       decided. Each line Ed25519-signed (key: raw 32 bytes, base64url) and chained by the
                               previous line's SHA-256. With it, claim 2 is judged from the gate, the enforcement
                               point, not from the phone
+  - ots/                      optional: OpenTimestamps proofs (<file>.ots next to <file>) of the anchor row's exact
+    bitcoin-headers.json      line and/or the signed revocation receipt's exact line, and the Bitcoin block headers
+                              they name, pinned. Read offline by ots_proof.py; reported as "bitcoin_bound", an upper
+                              bound on when the revocation was signed that doesn't depend on the witness's operator.
+                              The headers aren't checked against the chain here: compare block_hash on any explorer
 
 Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder>
 """
-import base64, hashlib, json, sys
+import base64, datetime, hashlib, json, sys
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -28,6 +33,8 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ots_proof import BadProof, read as read_ots  # noqa: E402
 from check import InvalidInput, assess  # noqa: E402
 
 ZERO = "0" * 64
@@ -173,7 +180,7 @@ def signed_revocation(signed, rev, run, principal_text):
     return facts
 
 
-def build_case(folder):
+def build_case(folder, facts=None):
     run = json.loads((folder / "run.json").read_text())
     log = receipts(folder / "receipts.jsonl", (folder / "receipt-public-key.txt").read_text())
     agent = run["agent"]
@@ -208,6 +215,8 @@ def build_case(folder):
     wrows = witness_rows(folder / "witness.json")
     anchored = (signed[-1] if signed else rev)["hash"]
     anchors = [w["t"] for w in wrows if w.get("kind") == "anchor" and w.get("ref") == anchored]
+    if facts is not None:
+        facts.update(anchored=anchored, t=t)
     revocation["time_witnessed"] = bool(anchors)
     if anchors:
         revocation["witnessed_at"] = min(anchors)  # the first time it was seen; the witness's clock, like the sink rows
@@ -224,16 +233,61 @@ def build_case(folder):
     return case, notes
 
 
+def bitcoin_bound(folder, anchored, t):
+    """None without ots/. Otherwise the earliest Bitcoin block any proof reaches, and what each proof covers.
+    Refused: a malformed proof, one for other bytes, or one covering bytes that aren't this run's anchor."""
+    d = folder / "ots"
+    if not d.is_dir():
+        return None
+    hp = d / "bitcoin-headers.json"
+    headers = json.loads(hp.read_text()) if hp.exists() else {}
+    lines = [r["line"] for r in json.loads((folder / "witness.json").read_text(encoding="utf-8"))["rows"]]
+    rows = {hashlib.sha256(l.encode("utf-8")).hexdigest(): json.loads(l) for l in lines}
+    proofs = []
+    for p in sorted(d.glob("*.ots")):
+        target = p.with_suffix("")
+        if not target.exists():
+            raise Refused(f"ots/{p.name}: the file it covers, ots/{target.name}, is missing")
+        try:
+            res = read_ots(p.read_bytes(), target.read_bytes(), headers)
+        except BadProof as e:
+            raise Refused(f"ots/{p.name}: {e}")
+        row = rows.get(res["sha256"])
+        if res["sha256"] == anchored:
+            covers = "signed revocation receipt"
+        elif row and row.get("kind") == "anchor" and row.get("ref") == anchored:
+            covers = f"witness anchor row {row['n']}"
+        else:
+            raise Refused(f"ots/{p.name}: covers bytes that are neither the revocation's receipt nor its anchor row")
+        proofs.append({"file": f"ots/{target.name}", "covers": covers, "sha256": res["sha256"],
+                       "bitcoin_blocks": res["bitcoin"], "pending_calendars": res["pending"]})
+    blocks = [b for pr in proofs for b in pr["bitcoin_blocks"]]
+    out = {"proofs": proofs}
+    if blocks:
+        b = min(blocks, key=lambda b: b["header_time"])
+        when = datetime.datetime.fromtimestamp(b["header_time"], datetime.timezone.utc)
+        t_at = datetime.datetime.fromisoformat(t.replace("Z", "+00:00"))
+        out.update(block=b["height"], block_hash=b["block_hash"],
+                   header_time=when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                   after_t_seconds=round((when - t_at).total_seconds()))
+    return out
+
+
 def main(argv):
     if len(argv) != 2:
         raise SystemExit("usage: read_umbrella.py <run folder>")
     try:
-        case, notes = build_case(Path(argv[1]))
+        facts = {}
+        case, notes = build_case(Path(argv[1]), facts)
         result = assess(case)
+        bound = bitcoin_bound(Path(argv[1]), facts["anchored"], facts["t"])
     except (Refused, InvalidInput) as e:
         print(json.dumps({"refused": str(e)}, indent=1))
         raise SystemExit(2)
-    print(json.dumps({"result": result, "derived_input": case, "limits": notes + [
+    extra = {} if bound is None else {"bitcoin_bound": bound}
+    if bound is not None:
+        notes.append("bitcoin_bound: Bitcoin block headers are pinned in ots/; this reader checks the proofs reach them, not that they're in the chain (compare block_hash on any explorer). A header's time can be off by about two hours. It's an upper bound only and isn't used by check.py: claim 1 is still judged on the witness's clock")
+    print(json.dumps({"result": result, **extra, "derived_input": case, "limits": notes + [
         "the receipts are signed by the enforcement point itself (the phone), not by an independent party",
         "times come from the phone's clock and the witness server's clock; clock_skew_seconds bounds what is judged near T",
         "T is the phone's own claim; an anchor row bounds the signing from above only, and only against the phone, not the witness's operator",
