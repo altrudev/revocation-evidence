@@ -28,6 +28,7 @@ Umbrella 0.6.1 on the same phone, now in a band with the computer: manifests and
 - **19:36:55.205Z:** the phone sent the hash of receipt #7 to the witness: row 906, the first run with an anchor. The revocation can't have been signed later than this.
 - **19:38:05Z and 19:38:07Z:** the agent tried to write twice more. The gate refused both as revoked (gate #10–11); no file appeared and no effect row.
 - **19:40:04Z:** server heartbeat, row 907.
+- **Added 18 Dec:** row 906 and receipt #7 are both in Bitcoin block 980615 (header time 02:09:04Z on 18 Dec, about 6.5 h after T) through OpenTimestamps; proofs and how to check them in `runs/2026-12-17-c/ots/`. This bound doesn't depend on me.
 
 | Claim | Status |
 |---|---|
@@ -82,7 +83,7 @@ Umbrella's log for this run is perfectly valid and looks clean. It has a signed 
 ## Limits (in addition to those in README.md)
 
 - The enforcement receipts are signed by the enforcement point itself, which is the phone. Nothing independent countersigns them.
-- The times come from the phone's clock and the witness server's clock. T comes from the phone; in these runs nothing outside it bounds when the revocation was signed (see the re-read above). An anchor row on my witness bounds it against the phone, not against me; that would take a third-party timestamp such as RFC 3161.
+- The times come from the phone's clock and the witness server's clock. T comes from the phone; in these runs nothing outside it bounds when the revocation was signed (see the re-read above). An anchor row on my witness bounds it against the phone, not against me. For run c, an OpenTimestamps proof (Bitcoin block 980615) bounds it against me too, but only to about 6.5 h after T, since it was stamped late.
 - I run the witness. It's independent of the phone, but not of me.
 - One person, one phone, one agent, one morning. This is a worked example, not a measurement.
 
