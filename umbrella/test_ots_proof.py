@@ -48,6 +48,25 @@ class ProofTest(unittest.TestCase):
         with self.assertRaises(BadProof):
             read(bytes(bad), f, HEADERS)
 
+    def commitment(self):
+        import hashlib, ots_proof
+        p, f = self.proof()
+        found = []
+        ots_proof._walk(ots_proof._Reader(p[len(ots_proof.MAGIC) + 2 + 32:]), hashlib.sha256(f).digest(), found)
+        return [m for k, _, m in found if k == ots_proof.BITCOIN][0]
+
+    def test_a_made_up_header_without_work_is_refused(self):
+        # the proof's own merkle root, a chosen time, mainnet-like difficulty bits, but no mining
+        fake = bytes(36) + self.commitment() + (1700000000).to_bytes(4, "little") + bytes.fromhex("2d1c0217") + bytes(4)
+        with self.assertRaisesRegex(BadProof, "proof of work"):
+            read(*self.proof(), {"980615": fake.hex()})
+
+    def test_a_header_with_a_trivial_target_is_refused(self):
+        # a target so easy that almost any hash meets it: it "has" proof of work, but far too little
+        fake = bytes(36) + self.commitment() + (1700000000).to_bytes(4, "little") + bytes.fromhex("ffff7f20") + bytes(4)
+        with self.assertRaisesRegex(BadProof, "too little work"):
+            read(*self.proof(), {"980615": fake.hex()})
+
     def test_not_a_proof(self):
         with self.assertRaisesRegex(BadProof, "not an OpenTimestamps proof"):
             read(b"hello", b"", HEADERS)

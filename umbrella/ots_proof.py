@@ -3,8 +3,10 @@
 
 A proof starts from a file's SHA-256 and lists operations (append, prepend, hash...) that lead to a commitment
 in a Bitcoin block's merkle root. This module replays them and checks the result against a block header pinned
-next to the proof (bitcoin-headers.json: {"<height>": "<80-byte header, hex>"}). It does not check that the
-header is in the Bitcoin chain: it reports the header's block hash, which anyone can compare on any explorer.
+next to the proof (bitcoin-headers.json: {"<height>": "<80-byte header, hex>"}). The header must carry real
+proof of work: its hash meets its own target, and that target is hard enough (MIN_WORK_BITS). That keeps a
+made-up header with a chosen time from being cheap to produce, but it does not show the header is in the
+Bitcoin chain at that height: the reader reports the block hash, which anyone can compare on any explorer.
 
 Format: github.com/opentimestamps/python-opentimestamps (core/serialize.py, core/op.py, core/notary.py).
 """
@@ -14,6 +16,9 @@ MAGIC = b"\x00OpenTimestamps\x00\x00Proof\x00\xbf\x89\xe2\xe8\x84\xe8\x92\x94"
 BITCOIN = bytes.fromhex("0588960d73d71901")
 PENDING = bytes.fromhex("83dfe30d2ef90c8e")
 MAX_MSG = 4096
+# Bitcoin mainnet blocks in late 2026 carry about 2^79 hashes of work. 2^76 refuses any header much cheaper than
+# a real block (a made-up one at the easiest target, difficulty 1, has 2^32) while leaving room for older blocks.
+MIN_WORK_BITS = 76
 
 
 class BadProof(Exception):
@@ -100,6 +105,33 @@ def _walk(r, msg, out, depth=0):
     item(tag)
 
 
+def header_work(h):
+    """The header's proof of work in hashes (2^256 / (target + 1)) when its hash meets its own target; else BadProof."""
+    bits = int.from_bytes(h[72:76], "little")
+    exp, mant = bits >> 24, bits & 0x007fffff
+    if bits & 0x00800000 or mant == 0 or exp > 32:
+        raise BadProof("the header's target is invalid")
+    target = mant >> (8 * (3 - exp)) if exp <= 3 else mant << (8 * (exp - 3))
+    if target == 0 or target >= 1 << 256:
+        raise BadProof("the header's target is invalid")
+    if int.from_bytes(hashlib.sha256(hashlib.sha256(h).digest()).digest(), "little") > target:
+        raise BadProof("the header's hash doesn't meet its own target: no proof of work")
+    return (1 << 256) // (target + 1)
+
+
+def _header(headers, height):
+    hx = headers.get(str(height)) if isinstance(headers, dict) else None
+    if hx is None:
+        raise BadProof(f"no pinned header for Bitcoin block {height}")
+    try:
+        h = bytes.fromhex(hx)
+    except (TypeError, ValueError):
+        raise BadProof(f"the pinned header for block {height} isn't hex")
+    if len(h) != 80:
+        raise BadProof(f"the pinned header for block {height} isn't 80 bytes")
+    return h
+
+
 def read(proof_bytes, file_bytes, headers):
     """Checks one .ots against the file it covers. Returns {"sha256", "bitcoin": [...], "pending": n}.
     Raises BadProof when the proof is malformed, is for other bytes, or names a header that doesn't match."""
@@ -124,17 +156,16 @@ def read(proof_bytes, file_bytes, headers):
             pending += 1
         elif kind == BITCOIN:
             height = _Reader(payload).varuint()
-            hx = headers.get(str(height))
-            if hx is None:
-                raise BadProof(f"no pinned header for Bitcoin block {height}")
-            h = bytes.fromhex(hx)
-            if len(h) != 80:
-                raise BadProof(f"the pinned header for block {height} isn't 80 bytes")
+            h = _header(headers, height)
             if msg != h[36:68]:
                 raise BadProof(f"the proof doesn't lead to block {height}'s merkle root")
+            work = header_work(h)
+            if work < 1 << MIN_WORK_BITS:
+                raise BadProof(f"block {height}'s header carries too little work (2^{work.bit_length() - 1} hashes, needs 2^{MIN_WORK_BITS})")
             blocks.append({
                 "height": height,
                 "block_hash": hashlib.sha256(hashlib.sha256(h).digest()).digest()[::-1].hex(),
                 "header_time": int.from_bytes(h[68:72], "little"),
+                "work_bits": work.bit_length() - 1,
             })
     return {"sha256": digest.hex(), "bitcoin": blocks, "pending": pending}

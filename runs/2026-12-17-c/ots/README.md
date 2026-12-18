@@ -14,8 +14,9 @@ the merkle root it prints (`8c2bdbde58f3a0e60bfb5b355e9ac11844c26dccfb5fca8d06d2
 Or drop both files on https://opentimestamps.org.
 
 Or run the reader: `cd umbrella && python3 -I read_umbrella.py ../runs/2026-12-17-c` replays both proofs offline
-(stdlib, `ots_proof.py`) against the block header pinned in `bitcoin-headers.json` and reports `bitcoin_bound`.
-It doesn't check that header against the chain: compare its `block_hash` with block 980615 on any explorer.
+(stdlib, `ots_proof.py`) against the block header pinned in `bitcoin-headers.json`, checks the header's proof of work
+(this one carries about 2^78 hashes; at least 2^76 is required) and reports `bitcoin_bound`. It doesn't check that the
+header is in the chain at that height: compare its `block_hash` with block 980615 on any explorer.
 
 What this adds: the bound on when the revocation was signed no longer depends on me as the witness's operator,
 only on Bitcoin. It's an upper bound only, and a loose one here (hours, not seconds); a block's header time

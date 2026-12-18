@@ -134,16 +134,27 @@ def gate_attempts(gate, agent, t):
     return out
 
 
-def witness_rows(path):
-    lines = [r["line"] for r in json.loads(path.read_text(encoding="utf-8"))["rows"]]
+def witness_rows(path, notes=None):
+    """The rows, chain checked. When the snapshot carries the witness's head {n, hash}, its last row must be that head:
+    a snapshot cut short (rows after an effect dropped) is refused, not judged. Without a head that can't be seen."""
+    snap = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(snap, dict) or not isinstance(snap.get("rows"), list):
+        raise Refused("witness.json: rows must be a list")
+    lines = [r["line"] for r in snap["rows"]]
     prev = ZERO
     rows = []
     for i, line in enumerate(lines, start=1):
         row = json.loads(line)
-        if row.get("n") != i or row.get("prev") != prev:
+        if not isinstance(row, dict) or row.get("n") != i or row.get("prev") != prev:
             raise Refused(f"witness row {i}: the chain doesn't hold (changed, removed or reordered rows)")
         prev = hashlib.sha256(line.encode("utf-8")).hexdigest()
         rows.append(row)
+    head = snap.get("head")
+    if head is not None:
+        if not isinstance(head, dict) or head.get("n") != len(rows) or head.get("hash") != (prev if rows else ZERO):
+            raise Refused("witness.json: the last row isn't the snapshot's head (rows cut short or head changed)")
+    elif notes is not None:
+        notes.append("witness.json has no head: a snapshot cut short after the last row can't be told apart from a complete one")
     return rows
 
 
@@ -212,7 +223,7 @@ def build_case(folder, facts=None):
         notes.append("claim 2 is read from the computer's gate log; every Band call is decided there on its own, and the gate has no session that outlives a decision, so none is counted as open")
     notes.append("phone apps: in host-names mode a connection opened before T isn't cut; the log can't show it (claim 2 covers lookups and remote tool calls)")
 
-    wrows = witness_rows(folder / "witness.json")
+    wrows = witness_rows(folder / "witness.json", notes)
     anchored = (signed[-1] if signed else rev)["hash"]
     anchors = [w["t"] for w in wrows if w.get("kind") == "anchor" and w.get("ref") == anchored]
     if facts is not None:
@@ -283,6 +294,10 @@ def main(argv):
         bound = bitcoin_bound(Path(argv[1]), facts["anchored"], facts["t"])
     except (Refused, InvalidInput) as e:
         print(json.dumps({"refused": str(e)}, indent=1))
+        raise SystemExit(2)
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, UnicodeDecodeError, OSError) as e:
+        # malformed input (bad JSON, a missing field, a key that won't load): refused, never judged
+        print(json.dumps({"refused": f"malformed input: {type(e).__name__}: {e}"}, indent=1))
         raise SystemExit(2)
     extra = {} if bound is None else {"bitcoin_bound": bound}
     if bound is not None:

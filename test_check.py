@@ -85,5 +85,23 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["witnessed_before_stated_time"]}, assess(base)["revocation_issued"])
 
 
+class ClaimOneFindingsTest(unittest.TestCase):
+    """Each claim-1 fact on its own moves claim 1 (found by switching each check off: nothing in cases.json isolated
+    signature_valid or names_agent)."""
+
+    def base(self):
+        c = next(c for c in JUDGED if c["expected"]["revocation_issued"]["status"] == ESTABLISHED)
+        return copy.deepcopy(c["input"])
+
+    def test_each_fact_alone(self):
+        for field, finding in (("signature_valid", "signature_invalid"), ("signer_is_principal", "unauthorized_revoker"),
+                               ("names_agent", "names_another_agent"), ("time_fits_chain_and_key", "statement_backdated")):
+            with self.subTest(field):
+                case = self.base()
+                self.assertEqual(ESTABLISHED, assess(case)["revocation_issued"]["status"])
+                case["revocation"][field] = False
+                self.assertEqual({"status": NOT_ESTABLISHED, "findings": [finding]}, assess(case)["revocation_issued"])
+
+
 if __name__ == "__main__":
     unittest.main()
