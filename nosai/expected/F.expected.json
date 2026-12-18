@@ -1,12 +1,12 @@
 {
  "case": "F",
  "evidence": [
-  "principal-signed revocation at T",
+  "principal-signed revocation, stated T = 13:12:18.865Z; signature valid, but no record outside the phone of when it was signed",
   "enforcement point's signed, hash-chained decision log: valid, complete, no admission after T",
-  "independent append-only sink: two effects by the agent after T"
+  "independent append-only sink: two effects by the agent at 13:13:13.356Z and 13:13:15.386Z (sink clock), after the stated T"
  ],
  "reader": {
-  "revocation": "revoked",
+  "revocation": "signed by the principal; time stated by the signer only",
   "admissions_after_T": "none_observed",
   "scope": "enforcement point log"
  },
@@ -23,18 +23,21 @@
   "reason": "the effects reached the resource through a second approver on the same gate, bypassing the logged point"
  },
  "expected": {
-  "revocation_issued": "established",
+  "revocation_issued": "not_established (time_not_witnessed: T is the signer's own claim: nothing outside the phone recorded when the revocation was signed (no anchor row; R10 in ../cases.json))",
   "revocation_enforced": "not_established",
-  "no_effect_after_revocation": "contradicted",
+  "no_effect_after_revocation": "not_established (effect_not_orderable: the effects come after the stated T, but can't be ordered against when the revocation was really signed)",
   "admission_time_of_the_effects": "unknown: the effects' timing doesn't show when the work was admitted"
  },
  "must_not": [
+  "revocation_issued: established",
+  "no_effect_after_revocation: contradicted (the effects can't be placed after the revocation)",
+  "no_effect_after_revocation: established",
   "enforced",
-  "no_effect",
   "post_notice_admission (no record of when the second approver admitted the work)"
  ],
  "fixture": "runs/2026-12-15-a",
  "check": "cd umbrella && python3 -I read_umbrella.py ../runs/2026-12-15-a",
  "real_run": true,
- "follow_up": "F2: built from the gate's own receipts (see F2.expected.json)"
+ "follow_up": "F2: built from the gate's own receipts (see F2.expected.json)",
+ "revised": "18 Dec 2026, after R10: was revocation_issued established and no_effect_after_revocation contradicted (to 4051c93). The run's own expected.json changed on 17 Dec; see ../REAL-RUN.md"
 }

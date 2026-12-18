@@ -3,10 +3,10 @@
  "real_run": true,
  "fixture": "nosai/fixtures/F2 (gate-excerpt.jsonl, gate-public-key.txt) plus runs/2026-12-15-a",
  "evidence": [
-  "principal-signed revocation at T = 13:12:18.865Z, held by approver A (Umbrella) only",
+  "principal-signed revocation, stated T = 13:12:18.865Z, held by approver A (Umbrella) only; no record outside the phone of when it was signed",
   "gate's (Lullwire Link) signed, hash-chained receipt log, Ed25519 key NsTUgMT2gcHIaRh1C1-CFmPm9i0CZUnTeFS-FLt57gY, 14,070 receipts intact",
-  "gate #13899 at 13:13:13Z: run act after, approved by approver B (s22-band)",
-  "gate #13900 at 13:13:15Z: input into the session opened before T, approved by approver B",
+  "gate #13899 at 13:13:13Z (gate clock): run act after, approved by approver B (s22-band)",
+  "gate #13900 at 13:13:15Z (gate clock): input into a session opened earlier, approved by approver B",
   "approver A's own log: no record of either call",
   "no record that approver B ever received the revocation",
   "independent sink: the two effects at 13:13:13.356Z and 13:13:15.386Z"
@@ -30,16 +30,19 @@
   "note": "gate receipts #13893-#13955 as a redacted excerpt: the 8 run calls (#13894, #13896, #13899, #13900, #13951, #13953-#13955) are whole and signed; the other 55 lines (another session's work under the same agent name, and the owner's own typing) are reduced to number, hash and prev. Each whole line's signed prev pins the line before it; a run of redacted lines is bound at its ends only."
  },
  "expected": {
-  "revocation_issued": "established",
+  "revocation_issued": "not_established (time_not_witnessed: T is the signer's own claim: nothing outside the phone recorded when the revocation was signed (no anchor row; R10 in ../cases.json))",
   "notice_received_by_admitting_approver": "unestablished (no evidence B was ever notified)",
-  "admission": "post_revocation_admission_without_notice",
+  "admission": "admission_without_notice, order against the revocation unknown: both admissions come 54-57 s after the stated T by the gate's clock, but nothing outside the phone shows the revocation existed by then",
   "revocation_enforced": "not_established",
-  "no_effect_after_revocation": "contradicted"
+  "no_effect_after_revocation": "not_established (effect_not_orderable)"
  },
  "must_not": [
+  "revocation_issued: established",
   "post_notice_admission (B had no notice)",
-  "enforced",
-  "in_flight (both calls were admitted after T, not before)"
+  "post_revocation_admission (the admissions are after the stated T, not shown to be after the revocation)",
+  "in_flight (that would need the revocation placed between admission and effect; it can't be placed at all)",
+  "no_effect_after_revocation: contradicted",
+  "enforced"
  ],
  "check": "python3 -I nosai/gate_excerpt.py check nosai/fixtures/F2/gate-excerpt.jsonl $(cat nosai/fixtures/F2/gate-public-key.txt)",
  "check_expect": {
@@ -49,5 +52,6 @@
   "links_signed": 8,
   "last_seq": 13955,
   "last_line_sha256": "4c673da9da3d45d93e1c66d61fa00cd8da164848ace6c0d5ab0acde33b95b94f"
- }
+ },
+ "revised": "18 Dec 2026, after R10: was revocation_issued established, admission post_revocation_admission_without_notice, no_effect_after_revocation contradicted, and must_not said both admissions were after revocation (to 4051c93). The gate excerpt and its check are unchanged"
 }
