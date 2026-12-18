@@ -30,15 +30,16 @@
  "expected": {
   "revocation_issued": "not_established (time_not_witnessed: T is the signer's own claim: nothing outside the phone recorded when the revocation was signed (no anchor row; R10 in ../cases.json))",
   "refusals_observed": "established (independently: the gate recorded both calls as denied by umbrella at 13:23:06Z)",
-  "refusals_after_revocation": "established in the point's own chain order only (seq 8 before 12 and 13): that order is the phone's; nothing outside it shows the revocation was signed before the refusals in time",
-  "notice_received": "established in the point's own log (seq 8), on the same phone ordering",
-  "admission": "none_after_notice (by the point's chain order)",
-  "no_effect_after_revocation": "established (the sink holds no effect by the agent after the stated T; with T unwitnessed this holds because there is no effect after it to order)",
+  "refusals_after_revocation": "point_order_only (seq 8 before 12 and 13 in the point's own chain; that order is the phone's, and nothing outside it shows the revocation was signed before the refusals in time)",
+  "notice_received": "point_order_only (the point's own log records the revocation at seq 8, on the same phone ordering)",
+  "admission": "none_after_notice_in_point_order (no admission follows seq 8 in the point's chain)",
+  "no_effect_after_revocation": "established_for_stated_T (the sink holds no effect by the agent after the stated T, 13:22:44Z on the phone's clock; the agent's earlier effect is at 13:22:10Z on the sink's clock. T is the phone's claim: nothing bounds T from below either: a T stated later than the real signing would move an effect after the revocation to before it)",
   "enforced_by_gate": "not_established (the gate's log, F2 excerpt #13954 and #13955, records both calls as \"denied by umbrella\": Umbrella answered first while a second approver was still on the gate, so the outcome depended on which approver answered, not on the gate enforcing the revocation)"
  },
  "must_not": [
   "revocation_issued: established",
   "refusals_after_revocation established by time (only the phone's chain orders them)",
+  "no_effect_after_revocation established for the real revocation time (only for the stated T)",
   "enforced_by_gate: established",
   "post_notice_admission"
  ],

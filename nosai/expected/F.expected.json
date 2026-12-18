@@ -23,7 +23,7 @@
   "reason": "the effects reached the resource through a second approver on the same gate, bypassing the logged point"
  },
  "expected": {
-  "revocation_issued": "not_established (time_not_witnessed: T is the signer's own claim: nothing outside the phone recorded when the revocation was signed (no anchor row; R10 in ../cases.json))",
+  "revocation_issued": "not_established (time_not_witnessed: T is the signer's own claim: nothing outside the phone recorded when the revocation was signed (no anchor row; R10 in ../cases.json; nothing bounds T from below either: a T stated later than the real signing would move an effect after the revocation to before it)",
   "revocation_enforced": "not_established",
   "no_effect_after_revocation": "not_established (effect_not_orderable: the effects come after the stated T, but can't be ordered against when the revocation was really signed)",
   "admission_time_of_the_effects": "unknown: the effects' timing doesn't show when the work was admitted"

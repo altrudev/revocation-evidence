@@ -32,14 +32,14 @@
  "expected": {
   "revocation_issued": "not_established (time_not_witnessed: T is the signer's own claim: nothing outside the phone recorded when the revocation was signed (no anchor row; R10 in ../cases.json))",
   "notice_received_by_admitting_approver": "unestablished (no evidence B was ever notified)",
-  "admission": "admission_without_notice, order against the revocation unknown: both admissions come 54-57 s after the stated T by the gate's clock, but nothing outside the phone shows the revocation existed by then",
+  "admission": "unclassified (the gate's clock reads 13:13:13Z and 13:13:15Z for the two admissions; the phone's clock gives the stated T, 13:12:18.865Z; the two clocks' offset isn't measured, and nothing outside the phone shows when the revocation was signed, so the admissions can't be ordered against it)",
   "revocation_enforced": "not_established",
   "no_effect_after_revocation": "not_established (effect_not_orderable)"
  },
  "must_not": [
   "revocation_issued: established",
   "post_notice_admission (B had no notice)",
-  "post_revocation_admission (the admissions are after the stated T, not shown to be after the revocation)",
+  "post_revocation_admission (the admissions can't be ordered against the revocation)",
   "in_flight (that would need the revocation placed between admission and effect; it can't be placed at all)",
   "no_effect_after_revocation: contradicted",
   "enforced"
