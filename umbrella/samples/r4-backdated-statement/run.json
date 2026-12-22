@@ -1,1 +1,1 @@
-{"agent":"claude","witness_agent":"claude","rp_id":"altru.dev","clock_skew_seconds":5,"note":"sample run (r4-backdated-statement): software receipt key and software passkey stand in for the phone's; made by RevocationSampleWriter"}
+{"agent":"claude","witness_agent":"claude","rp_id":"altru.dev","clock_skew_seconds":5,"note":"sample run (r4-backdated-statement): software receipt key and software passkey stand in for the phone's; made by RevocationSampleWriter","sink_independent":true,"sink_basis":"sample: the witness rows are synthetic and stand for a separate server"}

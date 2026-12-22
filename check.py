@@ -13,10 +13,11 @@ against the signing. Nothing here bounds the signing from below: a statement dat
 Inputs are assertions about evidence, not the evidence itself: this checks the claim logic, not signatures.
 Run: python3 -I check.py
 """
-import json
+import json, math
 from datetime import datetime, timedelta
 from pathlib import Path
 
+MAX_SKEW_SECONDS = 3600  # clocks further apart than this can't order anything near T
 ESTABLISHED, NOT_ESTABLISHED, CONTRADICTED = "ESTABLISHED", "NOT_ESTABLISHED", "CONTRADICTED"
 
 
@@ -54,8 +55,9 @@ def assess(case):
     agent = case.get("agent")
     if not isinstance(agent, str) or not agent:
         raise InvalidInput("agent must be a non-empty string")
-    if "clock_skew_seconds" not in case or type(case["clock_skew_seconds"]) not in (int, float) or case["clock_skew_seconds"] < 0:
-        raise InvalidInput("clock_skew_seconds must be a number, 0 or more")
+    if "clock_skew_seconds" not in case or type(case["clock_skew_seconds"]) not in (int, float) \
+            or not math.isfinite(case["clock_skew_seconds"]) or not 0 <= case["clock_skew_seconds"] <= MAX_SKEW_SECONDS:
+        raise InvalidInput(f"clock_skew_seconds must be a number from 0 to {MAX_SKEW_SECONDS}")
     skew = timedelta(seconds=case["clock_skew_seconds"])
 
     # Claim 1: the revocation itself.
@@ -136,6 +138,7 @@ def assess(case):
     live_from = max(t + skew, witnessed_at) if witnessed_at is not None else t + skew
     before = after_live = False
     effect_after = effect_in_skew = effect_unordered = False
+    agent_seen = unnamed = False
     for i, r in enumerate(rows):
         if not isinstance(r, dict) or r.get("kind") not in ("effect", "heartbeat"):
             raise InvalidInput(f"sink row {i} must be an object with kind effect or heartbeat")
@@ -144,6 +147,11 @@ def assess(case):
             before = True
         if at > live_from:
             after_live = True
+        if r["kind"] == "effect":
+            # Silence proves nothing about a name the sink never recorded, and an effect nobody is named for
+            # could be the agent's.
+            agent_seen = agent_seen or r.get("agent") == agent
+            unnamed = unnamed or (not r.get("agent") and at >= t - skew)
         if r["kind"] == "effect" and r.get("agent") == agent and at >= t - skew:
             if at <= t + skew:
                 effect_in_skew = True
@@ -157,6 +165,10 @@ def assess(case):
         f3.append("effect_not_orderable")
     if effect_in_skew:
         f3.append("effect_within_clock_skew")
+    if unnamed:
+        f3.append("effect_by_unnamed_agent")
+    if not agent_seen:
+        f3.append("agent_never_seen_in_sink")
     if not (before and after_live):
         f3.append("sink_not_shown_live_across_revocation")
     if effect_after:

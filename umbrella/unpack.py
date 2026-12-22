@@ -25,9 +25,11 @@ def main(argv):
     (out / "witness.json").write_text(Path(argv[2]).read_text(encoding="utf-8"), encoding="utf-8")
     (out / "run.json").write_text(json.dumps({
         "agent": argv[3], "witness_agent": argv[5] if len(argv) == 6 else argv[3], "rp_id": bundle.get("passkey_rp_id", "altru.dev"),
-        "clock_skew_seconds": 5, "note": f"exported from Umbrella {bundle.get('app_version')} at {bundle.get('exported_at')}",
+        "clock_skew_seconds": 5, "sink_independent": False,
+        "sink_basis": "not stated yet: set sink_independent to true only if the sink sees effects without going through the access layer, and say how here",
+        "note": f"exported from Umbrella {bundle.get('app_version')} at {bundle.get('exported_at')}",
     }, indent=1) + "\n")
-    print(f"run folder written: {out}")
+    print(f"run folder written: {out}\nnow set sink_independent and sink_basis in {out / 'run.json'}: until then claim 3 isn't established")
 
 
 if __name__ == "__main__":

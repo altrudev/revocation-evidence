@@ -1,8 +1,8 @@
-# Two real runs: 15 December 2026
+# Three real runs: 15 and 17 December 2026
 
-Everything else in this repo is synthetic or made with software keys. These are two runs on a real deployment: Umbrella 0.5.3 on my phone (Samsung Galaxy S22 Ultra), my own passkey, and the witness at https://altru.dev/witness/. The agent was Claude, reaching my VPS through Lullwire Link, where Umbrella gates each tool call. It is called `claude-remote` in Umbrella's log and `claude` in the witness.
+Everything else in this repo is synthetic or made with software keys. These are three runs on a real deployment. Run 3 has its own setup, described in its section. Runs 1 and 2, on 15 December: Umbrella 0.5.3 on my phone (Samsung Galaxy S22 Ultra), my own passkey, and the witness at https://altru.dev/witness/. The agent was Claude, reaching my VPS through Lullwire Link, where Umbrella gates each tool call. It is called `claude-remote` in Umbrella's log and `claude` in the witness.
 
-The first run failed, and the evidence says so. The second one passed. I'm publishing both, because the failure is the more instructive of the two.
+The first run failed, and the evidence says so. The second one passed. I published both, because the failure is the more instructive of the two.
 
 ## Re-read on 17 December: T was never witnessed
 
@@ -17,6 +17,10 @@ giskard09 showed (agent-evidence-vectors#352, case R10 in `cases.json`) that a r
 Run 1's two effects landed 55 seconds after the stated T, but nothing outside my phone shows the revocation was signed before them, so they no longer count as after it. I don't think these runs were backdated; the point is that their evidence can't show they weren't. The tables below are as first published (reader at 72ec35b). The next runs will have the witness row.
 
 Each run's folder holds the receipt log exactly as the phone signed it, plus the public keys. Before each run I started a fresh receipt log, so it contains nothing but the run. Each new log's first receipt (`log-restart`, rule `person-started`) names the log before it and gives that log's last hash, so the two runs are joined end to end. Run 2's first receipt points to run 1's last receipt, `c7c8f231…`.
+
+## Re-read on 22 December: the reader was too kind to some logs
+
+An audit with rebuilt, validly signed logs found evidence the reader passed over: an admitted call whose result receipt never came, a call let through between two revocations, a question another approver allowed after T, decision words it didn't know, an agent name the witness had never seen, and a gate that revoked another manifest. It now counts or refuses each (`umbrella/test_gaps.py`). None of these is in runs 1 to 3, and their results are unchanged.
 
 ## Run 3: through the Band gate, with a witnessed T (`runs/2026-12-17-c/`)
 
@@ -78,14 +82,14 @@ Umbrella's log for this run is perfectly valid and looks clean. It has a signed 
 - **My passkey public key** (P-256, SPKI, base64url, RP altru.dev): `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4kq9qQmXsFMY_EJx9TuLQuHrveqKzXpOXya0qP3R8mP8--GVNdFO3RNLvyRThNmWmUHbmSXBOOnZzWhS70Bh3w`
 - **Run 2's log:** 14 receipts, file SHA-256 `ad8a3a912912d9f40c396ea1eb3f94438a2f2cd2128b7749797799787ab4a4d1`. Revocation receipt #8 is `18918900c54e1cad3d22943825fbf797181fc6b83c3c13228a8f8220a4c348ed` and the last receipt, #14, is `0adacba604895a052c50824244d650f40b24c72b1421a0d013f80e076b94ff6b`.
 - **Run 1's log:** 8 receipts, file SHA-256 `35903ff80fa89d45130aeba6abe2b134c0e179e9b893c1c6ef2fa17fe111eace`. Revocation receipt #5 is `3a1a01c581b8e57d35080af62fbc8d6efa49e59984fb14e609fb140f4b81c8e1` and the last receipt, #8, is `c7c8f23189703192e56d2d5a1402cba0e91b10bbb14ba16525b5ada5d1b5e3c3`.
-- **Witness:** when I read it, it had 584 rows, the last at 2026-12-15T14:10:04.046Z with line SHA-256 `c9d047ba1eb548e69d08aea0bc7667006fc7b42378f9508f99ccaf4d9446b58a`. Row 579's line SHA-256 is `b47defba778e3539f1a14393209845a81277ac392a4b5f07469cef0ae1a4058e`. The witness only grows, so anyone can fetch it, check the chain, and confirm these rows haven't changed.
+- **Witness:** when I read it, it had 584 rows, the last at 2026-12-15T14:10:04.046Z with line SHA-256 `c9d047ba1eb548e69d08aea0bc7667006fc7b42378f9508f99ccaf4d9446b58a`. Row 579's line SHA-256 is `b47defba778e3539f1a14393209845a81277ac392a4b5f07469cef0ae1a4058e`. The witness only grows, so anyone can fetch it (`umbrella/fetch_witness.py`; it serves at most 1,000 rows a request), check the chain, and confirm these rows haven't changed.
 
 ## Limits (in addition to those in README.md)
 
 - The enforcement receipts are signed by the enforcement point itself, which is the phone. Nothing independent countersigns them.
 - The times come from the phone's clock and the witness server's clock. T comes from the phone; in these runs nothing outside it bounds when the revocation was signed (see the re-read above). An anchor row on my witness bounds it against the phone, not against me. For run c, an OpenTimestamps proof (Bitcoin block 980615) bounds it against me too, but only to about 6.5 h after T, since it was stamped late.
 - I run the witness. It's independent of the phone, but not of me.
-- One person, one phone, one agent, one morning. This is a worked example, not a measurement.
+- One person, one phone, three short runs on two days (in run 3 a script stood in for the agent). This is a worked example, not a measurement.
 
 ## Link's own record (added after publishing)
 Lullwire Link, the gate, keeps its own signed, hash-chained receipt log (Ed25519, key `NsTUgMT2gcHIaRh1C1-CFmPm9i0CZUnTeFS-FLt57gY`; I checked all 14,070 receipts as intact). For the agent's calls in these runs it says:

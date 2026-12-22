@@ -89,7 +89,7 @@ class ReaderTest(unittest.TestCase):
         import base64
         key, prev, lines = Ed25519PrivateKey.generate(), "", []
         for n, r in enumerate(rows, start=1):
-            body = {"seq": n, "time": r["time"], "tool": "vps", "agent": r["agent"], "agent_id": "x", "call": r["call"],
+            body = {"seq": n, "time": r["time"], "tool": "vps", "agent": r["agent"], "agent_id": "key of " + r["agent"], "call": r["call"],
                     "args_sha256": "0" * 64, "rule": "r", "decision": r["decision"], "outcome": r.get("outcome", "ok"), "prev": prev, "alg": "ed25519"}
             unsigned = json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode()
             sig = base64.urlsafe_b64encode(key.sign(unsigned)).rstrip(b"=")

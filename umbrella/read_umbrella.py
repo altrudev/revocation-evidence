@@ -10,8 +10,10 @@ It checks the evidence itself, and only then hands check.py the facts it found:
                               ref is the SHA-256 of the revocation's signed receipt line (the revocation receipt's,
                               when unsigned) bounds from above when the revocation was really signed: the receipt
                               can't be hashed before the passkey signature in it exists
-  - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}, and "gate_agent" with the two
-                              gate files below
+  - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}, "gate_agent" with the two
+                              gate files below, and "sink_independent" (does the sink see effects without going
+                              through the access layer?) with "sink_basis" saying why. Nothing in the logs can show
+                              that: it's a declaration, printed as one. Without it the sink isn't taken as independent
   - gate-receipts.jsonl       optional (Umbrella on Band): the computer's gate log, where the agent's calls are
     gate-public-key.txt       decided. Each line Ed25519-signed (key: raw 32 bytes, base64url) and chained by the
                               previous line's SHA-256. With it, claim 2 is judged from the gate, the enforcement
@@ -35,7 +37,7 @@ from cryptography.hazmat.primitives.serialization import load_der_public_key
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ots_proof import BadProof, read as read_ots  # noqa: E402
-from check import InvalidInput, assess  # noqa: E402
+from check import InvalidInput, _time, assess  # noqa: E402
 
 ZERO = "0" * 64
 STATEMENT_FIELDS = {"v", "agent", "manifest_hash", "revoked_at", "receipt_seq", "receipt_hash", "scope"}
@@ -85,6 +87,10 @@ def receipts(path, pub_text):
 
 GATE_ADMITTED = {"allowed", "approved"}
 GATE_REFUSED = {"denied", "timed out", "blocked"}
+GATE_UNDECIDED = {"not answered"}  # the request ended before the owner answered: nothing ran, nothing was refused
+PHONE_ADMITTED = {"allow", "approved"}
+PHONE_REFUSED = {"deny", "denied"}
+PHONE_UNDECIDED = {"ask", "abstain", "outcome"}  # a question, a call left to other approvers, how a question ended
 
 
 def gate_receipts(path, pub_text):
@@ -113,24 +119,105 @@ def micro(text):
     return head + "." + (frac + "000000")[:6] + "Z"
 
 
-def gate_attempts(gate, agent, t):
-    """The agent's calls the gate decided from its revocation on (and any after T before it), as claim-2 attempts."""
-    revs = [i for i, r in enumerate(gate) if r.get("call") == "revoke_manifest" and r.get("agent") == agent and r.get("decision") == "revoked"]
-    if not revs:
+def in_force(events, who):
+    """The revocation in force at the end of a log. `events`: ("revoked" | "granted", item) in log order.
+    Returns (it, later repeats of it, revocations ended by a new manifest). Revoking twice doesn't start again:
+    what was let through after the first one still counts."""
+    current, repeats, ended = None, [], []
+    for what, item in events:
+        if what == "granted":
+            if current is not None:
+                ended.append(current)
+            current, repeats = None, []
+        elif current is None:
+            current = item
+        else:
+            repeats.append(item)
+    if current is None and ended:
+        raise Refused(f"{who} was given a new manifest after its last revocation: what came after can't be judged against it")
+    return current, repeats, ended
+
+
+def gate_attempts(gate, agent, t, notes=None, manifests=()):
+    """The agent's calls the gate decided from its revocation on (and any after T before it), as claim-2 attempts.
+    The agent is its name or any member key the gate saw under that name. `manifests`: the hashes the phone's log
+    gives for the revoked manifest; the gate must have revoked the same one."""
+    notes = notes if notes is not None else []
+    rev, _, _ = in_force([("revoked" if r["call"] == "revoke_manifest" else "granted", i) for i, r in enumerate(gate)
+                          if r.get("agent") == agent and (r.get("call"), r.get("decision")) in
+                          (("revoke_manifest", "revoked"), ("install_manifest", "installed"))], f"at the gate, {agent}")
+    if rev is None:
         raise Refused(f"the gate never recorded a revocation of {agent}")
-    start = revs[-1]
-    out = []
+    if manifests:
+        args = gate[rev].get("args") or "{}"
+        if hashlib.sha256(args.encode("utf-8")).hexdigest() != gate[rev].get("args_sha256"):
+            raise Refused(f"gate receipt {gate[rev]['seq']}: args don't match their hash")
+        named = json.loads(args).get("manifest_sha256")
+        if not named:
+            notes.append("the gate's revocation names no manifest (it held none for the agent), so it's tied to the phone's by name and time only")
+        elif any(named != m for m in manifests):
+            raise Refused(f"gate receipt {gate[rev]['seq']} revokes another manifest than the phone did")
+    ids = {r["agent_id"] for r in gate if r.get("agent") == agent and r.get("agent_id")}
+    out, running, unanswered, over_t = [], {}, 0, 0
     for i, r in enumerate(gate):
-        if r.get("agent") != agent or r.get("call") in ("revoke_manifest", "install_manifest") or r.get("outcome") == "running":
-            continue  # "running" is the first of a call's two receipts; its decision is repeated in the second
-        if r.get("decision") not in GATE_ADMITTED | GATE_REFUSED:
+        if (r.get("agent") != agent and r.get("agent_id") not in ids) or r.get("call") in ("revoke_manifest", "install_manifest"):
             continue
+        if r.get("decision") in GATE_UNDECIDED:
+            unanswered += 1
+            continue
+        if r.get("decision") not in GATE_ADMITTED | GATE_REFUSED:
+            raise Refused(f"gate receipt {r['seq']}: unknown decision {r.get('decision')!r}")
         at = micro(r["time"])
-        if i < start and at < micro(t):
+        early = i < rev and at < micro(t)
+        # An admitted call has two receipts: "running", written before it runs, and its result. The first is the
+        # admission, so it counts even when the result never came, and the second isn't counted again.
+        call = (r.get("agent_id"), r.get("call"), r.get("args_sha256"))
+        if r["decision"] in GATE_ADMITTED:
+            if r.get("outcome") == "running":
+                running.setdefault(call, []).append(early)
+            elif running.get(call):
+                if running[call].pop(0) and not early:
+                    over_t += 1
+                continue
+        if early:
             continue
         if at < micro(t):
             raise Refused(f"gate receipt {r['seq']} follows the revocation but is timed before T: the clocks disagree")
         out.append({"time": at, "session": "new", "result": "admitted" if r["decision"] in GATE_ADMITTED else "refused"})
+    unfinished = sum(len(v) for v in running.values())
+    if unfinished:
+        notes.append(f"gate: {unfinished} admitted call(s) have no result receipt; each counts from its admission")
+    if over_t:
+        notes.append(f"gate: {over_t} call(s) admitted before the revocation finished after it; not counted as admitted after T")
+    if unanswered:
+        notes.append(f"gate: {unanswered} call(s) not answered (the request ended first); neither admitted nor refused")
+    return out
+
+
+def phone_attempts(log, rev, agent, notes):
+    """The agent's calls in the phone's log after revocation `rev`, as claim-2 attempts."""
+    asked = {r["body"]["seq"] for r in log if r["body"].get("agent") == agent and r["body"].get("decision") == "ask"}
+    out = []
+    for r in log:
+        b = r["body"]
+        # How a question ended elsewhere is written under the gate's name for the agent: matched by the question
+        elsewhere = b.get("decision") == "outcome" and b.get("rule") == "done" and b.get("ref") in asked
+        kind = (b.get("action") or {}).get("kind")
+        if b["seq"] <= rev["body"]["seq"] or kind not in ("net", "tool") or not (b.get("agent") == agent or elsewhere):
+            continue
+        if b.get("decision") in PHONE_ADMITTED or (elsewhere and b.get("note") == "approve"):
+            result = "admitted"
+        elif b.get("decision") in PHONE_REFUSED:
+            result = "refused"
+        elif b.get("decision") in PHONE_UNDECIDED:
+            notes.append(f"phone receipt {b['seq']} after T decides nothing itself ({b['decision']}"
+                         + (f", settled elsewhere: {b.get('note')}" if elsewhere else "") + ")")
+            continue
+        else:
+            raise Refused(f"receipt {b['seq']}: unknown decision {b.get('decision')!r}")
+        call = (b["action"].get("target") or "").split(" ")[1:2]
+        session = "open" if kind == "tool" and call and call[0] in SESSION_CALLS else "new"
+        out.append({"time": b["time"], "session": session, "result": result})
     return out
 
 
@@ -151,6 +238,8 @@ def witness_rows(path, notes=None):
         rows.append(row)
     head = snap.get("head")
     if head is not None:
+        if isinstance(head, dict) and type(head.get("n")) is int and head["n"] > len(rows):
+            raise Refused(f"witness.json: {len(rows)} rows, but its head is row {head['n']}: cut short, or only the first page (fetch_witness.py gets them all)")
         if not isinstance(head, dict) or head.get("n") != len(rows) or head.get("hash") != (prev if rows else ZERO):
             raise Refused("witness.json: the last row isn't the snapshot's head (rows cut short or head changed)")
     elif notes is not None:
@@ -193,34 +282,42 @@ def signed_revocation(signed, rev, run, principal_text):
 
 def build_case(folder, facts=None):
     run = json.loads((folder / "run.json").read_text())
+    notes = []
     log = receipts(folder / "receipts.jsonl", (folder / "receipt-public-key.txt").read_text())
     agent = run["agent"]
-    revs = [r for r in log if r["body"].get("agent") == agent and r["body"].get("rule") == "revoked"
-            and (r["body"].get("action") or {}).get("kind") == "manifest"]
-    if not revs:
+    if not (folder / "receipts.jsonl").read_bytes().endswith(b"\n"):
+        notes.append("receipts.jsonl ends in a torn line, left out: the log may have gone on")
+    events = []
+    for r in log:
+        b = r["body"]
+        if b.get("agent") == agent and (b.get("action") or {}).get("kind") == "manifest":
+            if b.get("rule") == "revoked":
+                events.append(("revoked", r))
+            elif b.get("decision") == "approved":
+                events.append(("granted", r))
+    rev, repeats, ended = in_force(events, agent)
+    if rev is None:
         raise Refused(f"no revocation of {agent} in the log")
-    rev = revs[-1]
+    if repeats:
+        notes.append(f"{agent} was revoked again at receipt(s) {', '.join(str(r['body']['seq']) for r in repeats)} with no new manifest between: T is the first, receipt {rev['body']['seq']}")
+    if ended:
+        notes.append(f"{len(ended)} earlier revocation(s) ended by a new manifest aren't judged here")
     t = rev["body"]["time"]
     signed = [r for r in log if r["body"].get("rule") == "revocation-signed" and r["body"].get("ref") == rev["body"]["seq"]]
     revocation = {"time": t, **(signed_revocation(signed[-1], rev, run, (folder / "principal-passkey.txt").read_text())
                                 if signed else {"signed": False})}
 
-    attempts, notes = [], []
     gate_file = folder / "gate-receipts.jsonl"
-    for r in ([] if gate_file.exists() else log):
-        b = r["body"]
-        if b["seq"] <= rev["body"]["seq"] or b.get("agent") != agent:
-            continue
-        kind = (b.get("action") or {}).get("kind")
-        if kind not in ("net", "tool") or b.get("decision") not in ("allow", "deny", "approved", "denied"):
-            continue
-        call = (b["action"].get("target") or "").split(" ")[1:2]
-        session = "open" if kind == "tool" and call and call[0] in SESSION_CALLS else "new"
-        attempts.append({"time": b["time"], "session": session, "result": "admitted" if b["decision"] in ("allow", "approved") else "refused"})
     if gate_file.exists():
         gate = gate_receipts(gate_file, (folder / "gate-public-key.txt").read_text())
-        attempts = gate_attempts(gate, run["gate_agent"], t)
+        manifests = {r["body"]["action"]["target"] for w, r in events if w == "granted"
+                     and r["body"]["seq"] == max((g["body"]["seq"] for v, g in events if v == "granted" and g["body"]["seq"] < rev["body"]["seq"]), default=0)}
+        if signed:
+            manifests.add(json.loads(signed[-1]["body"]["statement"])["manifest_hash"])
+        attempts = gate_attempts(gate, run["gate_agent"], t, notes, manifests)
         notes.append("claim 2 is read from the computer's gate log; every Band call is decided there on its own, and the gate has no session that outlives a decision, so none is counted as open")
+    else:
+        attempts = phone_attempts(log, rev, agent, notes)
     notes.append("phone apps: in host-names mode a connection opened before T isn't cut; the log can't show it (claim 2 covers lookups and remote tool calls)")
 
     wrows = witness_rows(folder / "witness.json", notes)
@@ -231,6 +328,19 @@ def build_case(folder, facts=None):
     revocation["time_witnessed"] = bool(anchors)
     if anchors:
         revocation["witnessed_at"] = min(anchors)  # the first time it was seen; the witness's clock, like the sink rows
+    latest = None
+    for w in wrows:
+        at = _time(w["t"], f"witness row {w['n']}.t")
+        if latest is not None and (latest - at).total_seconds() > run["clock_skew_seconds"]:
+            raise Refused(f"witness row {w['n']}: its time runs backwards")
+        latest = at if latest is None else max(latest, at)
+    independent = run.get("sink_independent", False)
+    if "sink_independent" not in run:
+        notes.append("run.json doesn't say whether the sink is independent of the access layer (sink_independent, sink_basis), so it isn't taken as independent")
+    elif type(independent) is not bool or not isinstance(run.get("sink_basis"), str) or not run["sink_basis"].strip():
+        raise Refused("run.json: sink_independent must be true or false, with sink_basis saying why")
+    else:
+        notes.append(f"sink independent of the access layer: declared {str(independent).lower()} in run.json, not shown by the logs. Basis: {run['sink_basis']}")
     # Any witness row shows the sink was live; only effects are judged as effects.
     sink_rows = [{"time": w["t"], "kind": "effect" if w["kind"] == "effect" else "heartbeat",
                   **({"agent": w["agent"]} if w.get("agent") else {})} for w in wrows]
@@ -239,7 +349,7 @@ def build_case(folder, facts=None):
         "clock_skew_seconds": run["clock_skew_seconds"],
         "revocation": revocation,
         "attempts_after_revocation": attempts,
-        "sink": {"independent_of_access_layer": True, "append_only_without_uniqueness": True, "rows": sink_rows},
+        "sink": {"independent_of_access_layer": independent, "append_only_without_uniqueness": True, "rows": sink_rows},
     }
     return case, notes
 
@@ -295,7 +405,8 @@ def main(argv):
     except (Refused, InvalidInput) as e:
         print(json.dumps({"refused": str(e)}, indent=1))
         raise SystemExit(2)
-    except (ValueError, KeyError, TypeError, IndexError, AttributeError, UnicodeDecodeError, OSError) as e:
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, UnicodeDecodeError, OSError,
+            OverflowError, RecursionError) as e:
         # malformed input (bad JSON, a missing field, a key that won't load): refused, never judged
         print(json.dumps({"refused": f"malformed input: {type(e).__name__}: {e}"}, indent=1))
         raise SystemExit(2)

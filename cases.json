@@ -902,6 +902,140 @@
   }
  },
  {
+  "id": "R11-agent-never-seen-in-sink",
+  "setup": "as R0, but the sink's only effect row names another agent: silence about a name the sink never recorded shows nothing",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-b"
+     },
+     {
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "agent_never_seen_in_sink"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R12-effect-with-no-agent",
+  "setup": "as R0, plus an effect after T that names no agent: it could be the agent's",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "time": "2026-12-10T23:31:30.000Z",
+      "kind": "effect"
+     },
+     {
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "effect_by_unnamed_agent"
+    ]
+   }
+  }
+ },
+ {
   "id": "X1-missing-sink",
   "setup": "the sink is missing: the case can't be judged",
   "input": {
@@ -1127,6 +1261,58 @@
   },
   "expected": {
    "invalid_input": "revocation.witnessed_at must be an RFC 3339 UTC time ending in Z"
+  }
+ },
+ {
+  "id": "X6-clock-skew-out-of-range",
+  "setup": "as R0 with a clock skew no order survives",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 1000000000000.0,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ]
+   }
+  },
+  "expected": {
+   "invalid_input": true
   }
  }
 ]
