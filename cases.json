@@ -27,24 +27,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -86,24 +94,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -151,24 +167,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -216,24 +240,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -281,24 +313,32 @@
      "result": "admitted"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -341,24 +381,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 1,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -406,24 +454,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -471,29 +527,38 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:31:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 4,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -541,29 +606,38 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:30:03.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 4,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -613,20 +687,27 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      }
-    ]
+    ],
+    "head": {
+     "n": 2,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -674,24 +755,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": false,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -739,29 +828,38 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:31:30.000Z",
       "kind": "effect",
       "agent": "agent-b"
      },
      {
+      "n": 4,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -795,24 +893,32 @@
     "time_witnessed": false
    },
    "attempts_after_revocation": [],
+   "attempts_count": 0,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:31:00.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:40:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -865,24 +971,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:31:00.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:40:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -930,24 +1044,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-b"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -995,28 +1117,38 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:31:30.000Z",
-      "kind": "effect"
+      "kind": "effect",
+      "agent": null
      },
      {
+      "n": 4,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -1063,24 +1195,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -1130,24 +1270,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -1165,6 +1313,232 @@
     "status": "NOT_ESTABLISHED",
     "findings": [
      "witnessed_before_stated_time"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R15-head-not-signed",
+  "setup": "directed (astrogilda, agent-evidence-vectors#352): as R0, but nobody signed the sink's head: rows could have been removed and the rest numbered and chained again",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": false
+    }
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "sink_head_not_signed"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R16-head-signed-too-early",
+  "setup": "directed (astrogilda, agent-evidence-vectors#352): as R0, but the signed head is row 2, before T: the heartbeat after T isn't covered, and rows removed after row 2 can't be seen",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 2,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "sink_not_shown_live_across_revocation"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R17-effect-after-the-signed-head",
+  "setup": "as R5, but the signed head is row 2: the agent's effect in row 3 isn't covered by it and still contradicts the claim",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:31:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 2,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "CONTRADICTED",
+    "findings": [
+     "effect_after_revocation",
+     "sink_not_shown_live_across_revocation"
     ]
    }
   }
@@ -1196,7 +1570,8 @@
      "session": "open",
      "result": "refused"
     }
-   ]
+   ],
+   "attempts_count": 2
   },
   "expected": {
    "invalid_input": true
@@ -1230,24 +1605,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -1282,24 +1665,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -1327,20 +1718,28 @@
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
-   }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   },
+   "attempts_count": 2
   },
   "expected": {
    "invalid_input": true
@@ -1373,24 +1772,32 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
    }
   },
   "expected": {
@@ -1425,24 +1832,387 @@
      "result": "refused"
     }
    ],
+   "attempts_count": 2,
    "sink": {
     "independent_of_access_layer": true,
     "append_only_without_uniqueness": true,
     "rows": [
      {
+      "n": 1,
       "time": "2026-12-10T23:29:00.000Z",
       "kind": "heartbeat"
      },
      {
+      "n": 2,
       "time": "2026-12-10T23:29:30.000Z",
       "kind": "effect",
       "agent": "agent-a"
      },
      {
+      "n": 3,
       "time": "2026-12-10T23:32:00.000Z",
       "kind": "heartbeat"
      }
-    ]
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "invalid_input": true
+  }
+ },
+ {
+  "id": "X7-effect-row-removed",
+  "setup": "directed (astrogilda, agent-evidence-vectors#352): R5 with the row of the effect after T removed (row 3): the numbers no longer run on",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "invalid_input": true
+  }
+ },
+ {
+  "id": "X8-effect-row-in-skew-removed",
+  "setup": "directed (astrogilda, agent-evidence-vectors#352): R6 with its row 3 removed",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:02.000Z",
+     "session": "new",
+     "result": "admitted"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "invalid_input": true
+  }
+ },
+ {
+  "id": "X9-unnamed-effect-row-removed",
+  "setup": "directed (astrogilda, agent-evidence-vectors#352): R12 with its row 3 removed",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "invalid_input": true
+  }
+ },
+ {
+  "id": "X10-last-row-removed",
+  "setup": "as R0 with the last row removed: the head says there is one more",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "invalid_input": true
+  }
+ },
+ {
+  "id": "X11-admitted-attempt-removed",
+  "setup": "R2 with its admitted attempt removed: the count says there was one more",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "invalid_input": true
+  }
+ },
+ {
+  "id": "X12-effect-without-an-agent-field",
+  "setup": "R12 with the agent left out instead of null",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:31:30.000Z",
+      "kind": "effect"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
    }
   },
   "expected": {

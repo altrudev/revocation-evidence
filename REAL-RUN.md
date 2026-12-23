@@ -30,11 +30,21 @@ giskard09 showed (agent-evidence-vectors#1051, case R13) that taking the witness
 |---|---|---|
 | no_effect_after_revocation | NOT_ESTABLISHED (`sink_not_shown_live_across_revocation`), was ESTABLISHED | NOT_ESTABLISHED (`effect_not_orderable`, `sink_not_shown_live_across_revocation`) |
 
-What run 2's witness still shows is narrower: no effect by the agent after the *stated* T, up to the last row at 14:10:04Z. Run 3 has a witness row, and its result is unchanged.
+What run 2's witness still shows is narrower: no effect by the agent after the *stated* T, up to the last row at 14:10:04Z. Run 3 has a witness row, and this didn't change its result.
 
 ## Second re-read on 23 December: aeoess's review
 
 aeoess rebuilt several logs with throwaway keys (pull request #2) and found three more the reader read too kindly: a witness row earlier than the stated T still let claim 3 pass, and a witness row or a phone receipt of a kind the reader didn't know was passed over. The first is now NOT_ESTABLISHED (case R14) and the other two are refused. The reader also says where each enforcement log ends, because a log with its last lines cut off still verifies. For runs 1 and 2 those ends are the last receipts pinned below. The results of runs 1 to 3 are unchanged.
+
+## Third re-read on 23 December: the witness's head was never signed
+
+astrogilda deleted each part of every synthetic input in turn (agent-evidence-vectors#352) and found that dropping one sink row could establish claim 3. In the real runs a dropped row breaks the chain. But nothing signs the end of that chain, so whoever holds the snapshot could drop a row and chain the rest again: on a copy of run 3, an effect added after the revocation and then dropped that way left claim 3 ESTABLISHED. Claim 3 now needs a head the witness signed, and none of these runs has one:
+
+| Claim | Run 3 (c) | Run 2 (b) | Run 1 (a) |
+|---|---|---|---|
+| no_effect_after_revocation | NOT_ESTABLISHED (`sink_head_not_signed`), was ESTABLISHED | NOT_ESTABLISHED (gains `sink_head_not_signed`) | NOT_ESTABLISHED (gains `sink_head_not_signed`) |
+
+In run 3 the Bitcoin proof fixes the rows up to 906, the anchor row. The row after it, 907, rests on my word as the witness's operator. Signing a head now wouldn't show what the witness held on 17 December, so this needs a new run. The tables below are as first published.
 
 ## Run 3: through the Band gate, with a witnessed T (`runs/2026-12-17-c/`)
 

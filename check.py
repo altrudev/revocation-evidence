@@ -11,6 +11,10 @@ T is the signer's own claim. A record outside the signer's device (revocation.wi
 from above when the statement was signed: without one claim 1 isn't established, and an effect after T can't be ordered
 against the signing, nor can a sink with no effects be shown live after it (claim 3 isn't established either). A record earlier than T by more
 than the skew contradicts T or the clocks, so neither claim is established from it. Nothing here bounds the signing from below: a statement dated later than it was signed isn't caught.
+The sink's rows are numbered from 1 and come with a head, the number of the last row the sink's keeper signed for. A row
+missing up to the head is refused. Without a signed head claim 3 isn't established, and only rows up to the head show the
+sink live, because rows removed after it can't be seen. An effect after the head still counts. The attempts come with their
+count, so one left out is refused.
 Inputs are assertions about evidence, not the evidence itself: this checks the claim logic, not signatures.
 Run: python3 -I check.py
 """
@@ -31,6 +35,14 @@ def _bool(obj, key, where):
         raise InvalidInput(f"{where}.{key} is required")
     if type(obj[key]) is not bool:
         raise InvalidInput(f"{where}.{key} must be a JSON boolean")
+    return obj[key]
+
+
+def _count(obj, key, where):
+    if key not in obj:
+        raise InvalidInput(f"{where}.{key} is required")
+    if type(obj[key]) is not int or obj[key] < 0:
+        raise InvalidInput(f"{where}.{key} must be a whole number, 0 or more")
     return obj[key]
 
 
@@ -90,6 +102,8 @@ def assess(case):
     attempts = case.get("attempts_after_revocation")
     if not isinstance(attempts, list):
         raise InvalidInput("attempts_after_revocation must be a list (empty when none were observed)")
+    if _count(case, "attempts_count", "case") != len(attempts):
+        raise InvalidInput(f"attempts_count is {case['attempts_count']} but {len(attempts)} attempts are listed")
     f2, admitted, ambiguous, kinds = [], False, False, set()
     for i, a in enumerate(attempts):
         if not isinstance(a, dict):
@@ -130,6 +144,10 @@ def assess(case):
     rows = sink.get("rows")
     if not isinstance(rows, list):
         raise InvalidInput("sink.rows must be a list")
+    head = _obj(sink, "head", "sink")
+    head_n, head_signed = _count(head, "n", "sink.head"), _bool(head, "signed", "sink.head")
+    if head_n > len(rows):
+        raise InvalidInput(f"sink.head is row {head_n} but there are only {len(rows)} rows")
     f3 = []
     if not _bool(sink, "independent_of_access_layer", "sink"):
         f3.append("sink_not_independent")
@@ -146,10 +164,14 @@ def assess(case):
     for i, r in enumerate(rows):
         if not isinstance(r, dict) or r.get("kind") not in ("effect", "heartbeat"):
             raise InvalidInput(f"sink row {i} must be an object with kind effect or heartbeat")
+        if type(r.get("n")) is not int or r["n"] != i + 1:
+            raise InvalidInput(f"sink row {i}: n must be {i + 1} (a row is missing, repeated or out of order)")
+        if r["kind"] == "effect" and ("agent" not in r or not (r["agent"] is None or isinstance(r["agent"], str))):
+            raise InvalidInput(f"sink row {i}.agent is required for an effect: a name, or null when the sink recorded none")
         at = _time(r.get("time"), f"sink row {i}.time")
         if at < t - skew:
             before = True
-        if at > live_from:
+        if at > live_from and r["n"] <= head_n:  # past the head, rows could have been removed unseen
             after_live = True
         if r["kind"] == "effect":
             # Silence proves nothing about a name the sink never recorded, and an effect nobody is named for
@@ -179,6 +201,8 @@ def assess(case):
         f3.append("witnessed_before_stated_time")
     if witnessed_at is None or not (before and after_live):
         f3.append("sink_not_shown_live_across_revocation")
+    if not head_signed:
+        f3.append("sink_head_not_signed")
     if effect_after:
         status3 = CONTRADICTED
     elif f3:

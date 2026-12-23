@@ -10,6 +10,10 @@ It checks the evidence itself, and only then hands check.py the facts it found:
                               ref is the SHA-256 of the revocation's signed receipt line (the revocation receipt's,
                               when unsigned) bounds from above when the revocation was really signed: the receipt
                               can't be hashed before the passkey signature in it exists
+  - witness-head.json         optional: the witness's signed head, {"body", "sig"}. body is the exact text signed:
+    witness-public-key.txt    {"v": "umbrella-witness-head/1", "n", "hash", "t"}, hash being the SHA-256 of row n's line.
+                              Ed25519 (key: raw 32 bytes, base64url). Without it anyone who holds the snapshot could drop
+                              a row and chain the rest again, so claim 3 isn't established
   - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}, "gate_agent" with the two
                               gate files below, and "sink_independent" (does the sink see effects without going
                               through the access layer?) with "sink_basis" saying why. Nothing in the logs can show
@@ -280,6 +284,39 @@ def witness_rows(path, notes=None):
     return rows
 
 
+HEAD_FIELDS = {"v", "n", "hash", "t"}
+
+
+def signed_head(folder, notes):
+    """The number of the last row the witness signed for, or None without witness-head.json. Refused: a signature that
+    doesn't verify, or a snapshot that isn't the one signed up to that row."""
+    head_file, key_file = folder / "witness-head.json", folder / "witness-public-key.txt"
+    if not head_file.exists():
+        if key_file.exists():
+            raise Refused("witness-public-key.txt is here but witness-head.json is missing")
+        notes.append("the witness's head isn't signed (no witness-head.json): rows could have been dropped and the rest chained again, so claim 3 isn't established")
+        return None
+    outer = json.loads(head_file.read_text(encoding="utf-8"))
+    body_text = outer["body"]
+    try:
+        ed25519.Ed25519PublicKey.from_public_bytes(b64url(key_file.read_text().strip())).verify(b64url(outer["sig"]), body_text.encode("utf-8"))
+    except InvalidSignature:
+        raise Refused("witness-head.json: signature doesn't verify")
+    head = json.loads(body_text)
+    if not isinstance(head, dict) or set(head) != HEAD_FIELDS or head["v"] != "umbrella-witness-head/1" or type(head["n"]) is not int or head["n"] < 1:
+        raise Refused("witness-head.json: not an umbrella-witness-head/1 body")
+    lines = [r["line"] for r in json.loads((folder / "witness.json").read_text(encoding="utf-8"))["rows"]]
+    if head["n"] > len(lines):
+        raise Refused(f"witness-head.json signs row {head['n']}, but the snapshot has {len(lines)} rows")
+    row = lines[head["n"] - 1]
+    if hashlib.sha256(row.encode("utf-8")).hexdigest() != head["hash"]:
+        raise Refused(f"witness row {head['n']} isn't the one the witness signed (rows changed or removed, then chained again)")
+    if _time(head["t"], "witness-head.json t") < _time(json.loads(row)["t"], f"witness row {head['n']}.t"):
+        raise Refused("witness-head.json is dated before the row it signs")
+    notes.append(f"the witness signed its head at row {head['n']} ({head['t']}): rows removed after that one can't be seen, and the signature shows what the witness's operator signed, not that the operator left nothing out")
+    return head["n"]
+
+
 def canonical(fields):
     """RFC 8785 for a flat object of strings (same as Umbrella's RequestDigest)."""
     def q(s):
@@ -380,14 +417,17 @@ def build_case(folder, facts=None):
     else:
         notes.append(f"sink independent of the access layer: declared {str(independent).lower()} in run.json, not shown by the logs. Basis: {run['sink_basis']}")
     # Any witness row shows the sink was live; only effects are judged as effects.
-    sink_rows = [{"time": w["t"], "kind": "effect" if w["kind"] == "effect" else "heartbeat",
-                  **({"agent": w["agent"]} if w.get("agent") else {})} for w in wrows]
+    sink_rows = [{"n": w["n"], "time": w["t"], "kind": "effect" if w["kind"] == "effect" else "heartbeat",
+                  **({"agent": w.get("agent") or None} if w["kind"] == "effect" else {})} for w in wrows]
+    head_n = signed_head(folder, notes)
     case = {
         "agent": run.get("witness_agent", agent),  # the agent's name in the sink
         "clock_skew_seconds": run["clock_skew_seconds"],
         "revocation": revocation,
         "attempts_after_revocation": attempts,
-        "sink": {"independent_of_access_layer": independent, "append_only_without_uniqueness": True, "rows": sink_rows},
+        "attempts_count": len(attempts),  # the logs are chained, so none is missing up to where each ends (see limits)
+        "sink": {"independent_of_access_layer": independent, "append_only_without_uniqueness": True, "rows": sink_rows,
+                 "head": {"n": len(sink_rows) if head_n is None else head_n, "signed": head_n is not None}},
     }
     return case, notes
 

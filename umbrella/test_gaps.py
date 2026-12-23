@@ -29,6 +29,17 @@ def compact(o):
     return json.dumps(o, separators=(",", ":"), ensure_ascii=False)
 
 
+def sign_head(run, n=None, t="2026-12-17T19:45:00.000Z", **changes):
+    """Signs the head of a run's witness snapshot with a throwaway key, at row `n` (default: the last)."""
+    lines = [r["line"] for r in json.loads((run / "witness.json").read_text())["rows"]]
+    n = n or len(lines)
+    key = ed25519.Ed25519PrivateKey.generate()
+    body = compact({"v": "umbrella-witness-head/1", "n": n, "hash": sha(lines[n - 1].encode()), "t": t, **changes})
+    (run / "witness-head.json").write_text(json.dumps({"body": body, "sig": b64(key.sign(body.encode()))}))
+    (run / "witness-public-key.txt").write_text(b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)))
+    return run
+
+
 class Gaps(unittest.TestCase):
     def folder(self, base):
         tmp = Path(tempfile.mkdtemp())
@@ -74,8 +85,9 @@ class Gaps(unittest.TestCase):
         (run / "receipt-public-key.txt").write_text(b64(der))
         return run
 
-    def witness(self, change):
-        run = self.folder(RUN_C)
+    def witness(self, change, signed=True, run=None):
+        """Run c with its witness rows changed and chained again; its head signed as the witness would, unless told not to."""
+        run = run or self.folder(RUN_C)
         p = run / "witness.json"
         rows, prev, out = change([json.loads(r["line"]) for r in json.loads(p.read_text())["rows"]]), "0" * 64, []
         for n, r in enumerate(rows, start=1):
@@ -83,7 +95,7 @@ class Gaps(unittest.TestCase):
             prev = sha(line.encode())
             out.append({"line": line})
         p.write_text(json.dumps({"rows": out, "head": {"n": len(out), "hash": prev}}))
-        return run
+        return sign_head(run) if signed else run
 
     # Gate log: receipts 7 and 8 (index 6, 7) are one allowed write, "running" then "ok"; 9 is the revocation
     @staticmethod
@@ -193,7 +205,7 @@ class Gaps(unittest.TestCase):
 
     # Sink
     def test_an_agent_name_the_sink_never_saw_doesnt_pass(self):
-        run = self.folder(RUN_C)
+        run = sign_head(self.folder(RUN_C))
         self.config(run, witness_agent="cluade")
         self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["agent_never_seen_in_sink"]}, self.judge(run)[0]["no_effect_after_revocation"])
 
@@ -207,7 +219,7 @@ class Gaps(unittest.TestCase):
             self.judge(self.witness(lambda r: r[:-1] + [{**r[904], "t": "2026-12-17T19:36:00.000Z"}, r[-1]]))
 
     def test_sink_independence_must_be_declared(self):
-        run = self.folder(RUN_C)
+        run = sign_head(self.folder(RUN_C))
         self.assertEqual(ESTABLISHED, self.judge(run)[0]["no_effect_after_revocation"]["status"])
         self.config(run, sink_independent=None)
         got, _, notes = self.judge(run)
@@ -215,6 +227,53 @@ class Gaps(unittest.TestCase):
         self.assertIn("doesn't say", notes)
         self.config(run, sink_independent=True, sink_basis="")
         with self.assertRaisesRegex(Refused, "sink_basis"):
+            self.judge(run)
+
+    # The witness's signed head (astrogilda, agent-evidence-vectors#352)
+    @staticmethod
+    def with_effect(rows):  # an effect by the agent after the anchor row (906)
+        return rows[:906] + [{**rows[904], "t": "2026-12-17T19:38:30.000Z"}] + rows[906:]
+
+    @staticmethod
+    def without_effect(rows):
+        return rows[:906] + rows[907:]
+
+    def test_an_effect_dropped_and_chained_again_passes_no_longer(self):
+        run = self.witness(self.with_effect, signed=False)
+        self.assertEqual(CONTRADICTED, self.judge(run)[0]["no_effect_after_revocation"]["status"])
+        self.witness(self.without_effect, signed=False, run=run)
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["sink_head_not_signed"]}, self.judge(run)[0]["no_effect_after_revocation"])
+
+    def test_an_effect_dropped_under_a_signed_head_is_refused(self):
+        run = self.witness(self.with_effect)  # 908 rows, signed
+        self.witness(self.without_effect, signed=False, run=run)  # 907 rows, the old signature kept
+        with self.assertRaisesRegex(Refused, "signs row 908, but the snapshot has 907"):
+            self.judge(run)
+        # and with a later row added, so the count fits again
+        self.witness(lambda rows: rows + [{**rows[-1], "t": "2026-12-17T19:50:04.000Z"}], signed=False, run=run)
+        with self.assertRaisesRegex(Refused, "isn't the one the witness signed"):
+            self.judge(run)
+
+    def test_a_head_signed_before_the_last_rows_covers_only_what_it_signs(self):
+        run = sign_head(self.folder(RUN_C), n=906)  # the anchor row; the heartbeat after it isn't covered
+        self.assertEqual(["sink_not_shown_live_across_revocation"], self.judge(run)[0]["no_effect_after_revocation"]["findings"])
+        run = sign_head(self.witness(self.with_effect), n=906)  # an effect after the head still counts
+        self.assertEqual(CONTRADICTED, self.judge(run)[0]["no_effect_after_revocation"]["status"])
+
+    def test_a_signed_head_that_doesnt_hold_is_refused(self):
+        run = sign_head(self.folder(RUN_C))
+        self.assertEqual(ESTABLISHED, self.judge(run)[0]["no_effect_after_revocation"]["status"])
+        p = run / "witness-head.json"
+        p.write_text(p.read_text().replace("19:45:00", "19:46:00"))
+        with self.assertRaisesRegex(Refused, "signature"):
+            self.judge(run)
+        for changes, why in (({"t": "2026-12-17T19:39:00.000Z"}, "dated before"), ({"hash": "0" * 64}, "isn't the one"),
+                             ({"v": "umbrella-witness/1"}, "body"), ({"x": 1}, "body")):
+            with self.subTest(changes), self.assertRaisesRegex(Refused, why):
+                self.judge(sign_head(self.folder(RUN_C), **changes))
+        run = sign_head(self.folder(RUN_C))
+        (run / "witness-head.json").unlink()
+        with self.assertRaisesRegex(Refused, "missing"):
             self.judge(run)
 
     # aeoess's review (revocation-evidence#2)
