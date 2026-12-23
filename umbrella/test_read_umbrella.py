@@ -67,7 +67,7 @@ class ReaderTest(unittest.TestCase):
         self.rewitness(run, lambda rows: [r for r in rows if r["kind"] != "anchor"])
         got = assess(build_case(run)[0])
         self.assertEqual(["time_not_witnessed"], got["revocation_issued"]["findings"])
-        self.assertEqual(["effect_not_orderable"], got["no_effect_after_revocation"]["findings"])
+        self.assertEqual(["effect_not_orderable", "sink_not_shown_live_across_revocation"], got["no_effect_after_revocation"]["findings"])
 
     def test_an_anchor_of_the_unsigned_receipt_does_not_bound_the_signature(self):
         # The revocation receipt exists before the passkey signs; only the signed receipt's hash bounds the signing.

@@ -38,7 +38,10 @@ class FixtureTest(unittest.TestCase):
                 elif c["id"] == "R6-within-clock-skew":
                     self.assertEqual(["revocation_enforced", "no_effect_after_revocation"], changed)
                 elif c["id"] == "R10-both-times-set-back":
-                    self.assertEqual(list(CLAIMS), changed)  # a directed case, kept as its author wrote it
+                    self.assertEqual(list(CLAIMS), changed)  # giskard09's directed case; claim 3 gained a finding with R13, as he proposed
+                elif c["id"] == "R13-no-effect-seen-but-signing-not-bounded":
+                    # Two claims need to know when it was signed: the revocation itself, and silence after it.
+                    self.assertEqual(["revocation_issued", "no_effect_after_revocation"], changed)
                 else:
                     self.assertEqual(1, len(changed), changed)
 
@@ -71,13 +74,31 @@ class FixtureTest(unittest.TestCase):
         base["revocation"]["time_witnessed"] = False
         del base["revocation"]["witnessed_at"]
         got = assess(base)
-        self.assertEqual(["effect_not_orderable"], got["no_effect_after_revocation"]["findings"])
+        self.assertEqual(["effect_not_orderable", "sink_not_shown_live_across_revocation"], got["no_effect_after_revocation"]["findings"])
         self.assertEqual(["time_not_witnessed"], got["revocation_issued"]["findings"])
 
     def test_the_sink_must_be_live_after_the_witness_row(self):
         base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
         base["revocation"]["witnessed_at"] = "2026-12-10T23:33:00.000Z"  # after the last heartbeat (23:32)
         self.assertEqual(["sink_not_shown_live_across_revocation"], assess(base)["no_effect_after_revocation"]["findings"])
+
+    def test_taking_the_witness_row_away_never_establishes_claim_3(self):
+        # Less evidence must never read as a better result, whatever the case (giskard09, #1051).
+        judged = 0
+        for c in CASES:
+            case = copy.deepcopy(c["input"])
+            try:
+                assess(case)
+            except InvalidInput:
+                continue
+            judged += 1
+            case["revocation"]["time_witnessed"] = False
+            case["revocation"].pop("witnessed_at", None)
+            with self.subTest(c["id"]):
+                got = assess(case)["no_effect_after_revocation"]
+                self.assertEqual(NOT_ESTABLISHED, got["status"])
+                self.assertIn("sink_not_shown_live_across_revocation", got["findings"])
+        self.assertEqual(17, judged)
 
     def test_a_witness_row_well_before_the_stated_time_is_flagged(self):
         base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])

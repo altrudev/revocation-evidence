@@ -1,1 +1,1 @@
-{"revocation_issued":{"status":"NOT_ESTABLISHED","findings":["time_not_witnessed"]},"revocation_enforced":{"status":"ESTABLISHED","findings":[]},"no_effect_after_revocation":{"status":"ESTABLISHED","findings":[]}}
+{"revocation_issued":{"status":"NOT_ESTABLISHED","findings":["time_not_witnessed"]},"revocation_enforced":{"status":"ESTABLISHED","findings":[]},"no_effect_after_revocation":{"status":"NOT_ESTABLISHED","findings":["sink_not_shown_live_across_revocation"]}}

@@ -14,13 +14,23 @@ giskard09 showed (agent-evidence-vectors#352, case R10 in `cases.json`) that a r
 | revocation_enforced | ESTABLISHED | NOT_ESTABLISHED (`no_attempt_observed`) |
 | no_effect_after_revocation | ESTABLISHED | NOT_ESTABLISHED (`effect_not_orderable`) |
 
-Run 1's two effects landed 55 seconds after the stated T, but nothing outside my phone shows the revocation was signed before them, so they no longer count as after it. I don't think these runs were backdated; the point is that their evidence can't show they weren't. The tables below are as first published (reader at 72ec35b). The next runs will have the witness row.
+Run 1's two effects landed 55 seconds after the stated T, but nothing outside my phone shows the revocation was signed before them, so they no longer count as after it. (Claim 3 changed again on 23 December, see below.) I don't think these runs were backdated; the point is that their evidence can't show they weren't. The tables below are as first published (reader at 72ec35b). The next runs will have the witness row.
 
 Each run's folder holds the receipt log exactly as the phone signed it, plus the public keys. Before each run I started a fresh receipt log, so it contains nothing but the run. Each new log's first receipt (`log-restart`, rule `person-started`) names the log before it and gives that log's last hash, so the two runs are joined end to end. Run 2's first receipt points to run 1's last receipt, `c7c8f231…`.
 
 ## Re-read on 22 December: the reader was too kind to some logs
 
 An audit with rebuilt, validly signed logs found evidence the reader passed over: an admitted call whose result receipt never came, a call let through between two revocations, a question another approver allowed after T, decision words it didn't know, an agent name the witness had never seen, and a gate that revoked another manifest. It now counts or refuses each (`umbrella/test_gaps.py`). None of these is in runs 1 to 3, and their results are unchanged.
+
+## Re-read on 23 December: silence proves nothing after a signing nothing bounds
+
+giskard09 showed (agent-evidence-vectors#1051, case R13) that taking the witness row away could *raise* claim 3. With a witness row, the sink had to be seen live after it; without one, only after the stated T. But then the revocation could have been signed after the sink's last row. Claim 3 now needs that record too. Neither 15 December run has it:
+
+| Claim | Run 2 (b) | Run 1 (a) |
+|---|---|---|
+| no_effect_after_revocation | NOT_ESTABLISHED (`sink_not_shown_live_across_revocation`), was ESTABLISHED | NOT_ESTABLISHED (`effect_not_orderable`, `sink_not_shown_live_across_revocation`) |
+
+What run 2's witness still shows is narrower: no effect by the agent after the *stated* T, up to the last row at 14:10:04Z. Run 3 has a witness row, and its result is unchanged.
 
 ## Run 3: through the Band gate, with a witnessed T (`runs/2026-12-17-c/`)
 

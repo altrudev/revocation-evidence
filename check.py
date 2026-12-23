@@ -9,7 +9,7 @@
 Each claim is ESTABLISHED, NOT_ESTABLISHED or CONTRADICTED, with findings saying why. None implies another.
 T is the signer's own claim. A record outside the signer's device (revocation.witnessed_at, on the sink's clock) bounds
 from above when the statement was signed: without one claim 1 isn't established, and an effect after T can't be ordered
-against the signing. Nothing here bounds the signing from below: a statement dated later than it was signed isn't caught.
+against the signing, nor can a sink with no effects be shown live after it (claim 3 isn't established either). Nothing here bounds the signing from below: a statement dated later than it was signed isn't caught.
 Inputs are assertions about evidence, not the evidence itself: this checks the claim logic, not signatures.
 Run: python3 -I check.py
 """
@@ -135,6 +135,8 @@ def assess(case):
         f3.append("sink_can_merge_or_edit_rows")
     # An effect is after the revocation only past the latest time it can have been signed. Between T and that
     # bound it can't be ordered; with no bound at all, no effect after T can be shown to follow the signing.
+    # The same bound says how long the sink must be seen live: past the latest time it can have been signed. With no
+    # bound the signing could follow the sink's last row, so silence after T proves nothing (R13).
     live_from = max(t + skew, witnessed_at) if witnessed_at is not None else t + skew
     before = after_live = False
     effect_after = effect_in_skew = effect_unordered = False
@@ -169,7 +171,7 @@ def assess(case):
         f3.append("effect_by_unnamed_agent")
     if not agent_seen:
         f3.append("agent_never_seen_in_sink")
-    if not (before and after_live):
+    if witnessed_at is None or not (before and after_live):
         f3.append("sink_not_shown_live_across_revocation")
     if effect_after:
         status3 = CONTRADICTED
