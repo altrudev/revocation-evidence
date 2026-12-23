@@ -91,6 +91,13 @@ GATE_UNDECIDED = {"not answered"}  # the request ended before the owner answered
 PHONE_ADMITTED = {"allow", "approved"}
 PHONE_REFUSED = {"deny", "denied"}
 PHONE_UNDECIDED = {"ask", "abstain", "outcome"}  # a question, a call left to other approvers, how a question ended
+# The action kinds Umbrella's firewall log has (umbrella-receipts, spec/receipt.md section 3.1). Anything else is refused:
+# a call written under a kind this reader doesn't know would otherwise be passed over.
+PHONE_CALLS = {"net", "tool"}
+PHONE_MANIFEST = {("installed", "approved"), ("loaded", "approved"), ("revoked", "deny"),
+                  ("revocation-signed", "outcome"), ("revocation-unsigned", "outcome")}  # (rule, decision)
+PHONE_OWN = {"seal", "log-restart", "filter"}  # the phone's own events, written as "umbrella", never as an agent
+WITNESS_KINDS = {"effect", "heartbeat", "anchor"}  # all the witness writes
 
 
 def gate_receipts(path, pub_text):
@@ -194,6 +201,30 @@ def gate_attempts(gate, agent, t, notes=None, manifests=()):
     return out
 
 
+def check_phone_kinds(log):
+    """Refuses a phone log holding a receipt this reader can't place, whoever it's about."""
+    for r in log:
+        b = r["body"]
+        kind = (b.get("action") or {}).get("kind")
+        if kind in PHONE_CALLS:
+            continue
+        if kind == "manifest":
+            if (b.get("rule"), b.get("decision")) not in PHONE_MANIFEST:
+                raise Refused(f"receipt {b['seq']}: unknown manifest event {b.get('rule')!r}, {b.get('decision')!r}")
+        elif kind in PHONE_OWN:
+            if b.get("agent") != "umbrella":
+                raise Refused(f"receipt {b['seq']}: a {kind} event under an agent's name")
+        else:
+            raise Refused(f"receipt {b['seq']}: unknown action kind {kind!r}")
+
+
+def log_end(name, count, last_hash):
+    """The note saying how far a log was read. A chain can't show that its tail was cut off."""
+    return (f"{name} ends at receipt {count} (SHA-256 {last_hash}); nothing here shows it's complete: receipts left out "
+            "after that one can't be seen, and an admitted call among them would change claim 2. Compare with a head "
+            "of the log kept somewhere else")
+
+
 def phone_attempts(log, rev, agent, notes):
     """The agent's calls in the phone's log after revocation `rev`, as claim-2 attempts."""
     asked = {r["body"]["seq"] for r in log if r["body"].get("agent") == agent and r["body"].get("decision") == "ask"}
@@ -203,7 +234,7 @@ def phone_attempts(log, rev, agent, notes):
         # How a question ended elsewhere is written under the gate's name for the agent: matched by the question
         elsewhere = b.get("decision") == "outcome" and b.get("rule") == "done" and b.get("ref") in asked
         kind = (b.get("action") or {}).get("kind")
-        if b["seq"] <= rev["body"]["seq"] or kind not in ("net", "tool") or not (b.get("agent") == agent or elsewhere):
+        if b["seq"] <= rev["body"]["seq"] or kind not in PHONE_CALLS or not (b.get("agent") == agent or elsewhere):
             continue
         if b.get("decision") in PHONE_ADMITTED or (elsewhere and b.get("note") == "approve"):
             result = "admitted"
@@ -234,6 +265,8 @@ def witness_rows(path, notes=None):
         row = json.loads(line)
         if not isinstance(row, dict) or row.get("n") != i or row.get("prev") != prev:
             raise Refused(f"witness row {i}: the chain doesn't hold (changed, removed or reordered rows)")
+        if row.get("kind") not in WITNESS_KINDS:
+            raise Refused(f"witness row {i}: unknown kind {row.get('kind')!r}")
         prev = hashlib.sha256(line.encode("utf-8")).hexdigest()
         rows.append(row)
     head = snap.get("head")
@@ -284,9 +317,12 @@ def build_case(folder, facts=None):
     run = json.loads((folder / "run.json").read_text())
     notes = []
     log = receipts(folder / "receipts.jsonl", (folder / "receipt-public-key.txt").read_text())
+    check_phone_kinds(log)
     agent = run["agent"]
     if not (folder / "receipts.jsonl").read_bytes().endswith(b"\n"):
         notes.append("receipts.jsonl ends in a torn line, left out: the log may have gone on")
+    if log:
+        notes.append(log_end("receipts.jsonl", len(log), log[-1]["hash"]))
     events = []
     for r in log:
         b = r["body"]
@@ -310,6 +346,8 @@ def build_case(folder, facts=None):
     gate_file = folder / "gate-receipts.jsonl"
     if gate_file.exists():
         gate = gate_receipts(gate_file, (folder / "gate-public-key.txt").read_text())
+        if gate:
+            notes.append(log_end("gate-receipts.jsonl", len(gate), hashlib.sha256(gate_file.read_bytes().splitlines()[-1]).hexdigest()))
         manifests = {r["body"]["action"]["target"] for w, r in events if w == "granted"
                      and r["body"]["seq"] == max((g["body"]["seq"] for v, g in events if v == "granted" and g["body"]["seq"] < rev["body"]["seq"]), default=0)}
         if signed:

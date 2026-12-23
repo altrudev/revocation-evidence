@@ -9,7 +9,8 @@
 Each claim is ESTABLISHED, NOT_ESTABLISHED or CONTRADICTED, with findings saying why. None implies another.
 T is the signer's own claim. A record outside the signer's device (revocation.witnessed_at, on the sink's clock) bounds
 from above when the statement was signed: without one claim 1 isn't established, and an effect after T can't be ordered
-against the signing, nor can a sink with no effects be shown live after it (claim 3 isn't established either). Nothing here bounds the signing from below: a statement dated later than it was signed isn't caught.
+against the signing, nor can a sink with no effects be shown live after it (claim 3 isn't established either). A record earlier than T by more
+than the skew contradicts T or the clocks, so neither claim is established from it. Nothing here bounds the signing from below: a statement dated later than it was signed isn't caught.
 Inputs are assertions about evidence, not the evidence itself: this checks the claim logic, not signatures.
 Run: python3 -I check.py
 """
@@ -66,6 +67,7 @@ def assess(case):
     # T comes from the signer's device. Only a record outside that device bounds when the statement was really
     # signed, and only from above: witnessed_at, on the sink's clock, is the latest it can have been signed.
     witnessed_at = _time(rev.get("witnessed_at"), "revocation.witnessed_at") if _bool(rev, "time_witnessed", "revocation") else None
+    witnessed_early = witnessed_at is not None and witnessed_at < t - skew
     f1 = []
     if not _bool(rev, "signed", "revocation"):
         f1.append("unsigned_statement")
@@ -80,7 +82,7 @@ def assess(case):
             f1.append("statement_backdated")
         if witnessed_at is None:
             f1.append("time_not_witnessed")
-        elif witnessed_at < t - skew:
+        elif witnessed_early:
             f1.append("witnessed_before_stated_time")
     claim1 = {"status": NOT_ESTABLISHED if f1 else ESTABLISHED, "findings": f1}
 
@@ -171,6 +173,10 @@ def assess(case):
         f3.append("effect_by_unnamed_agent")
     if not agent_seen:
         f3.append("agent_never_seen_in_sink")
+    # The record can't be older than the statement it records: T or a clock is off by more than the skew allows, so the
+    # sink's rows can't be placed around T (R14). An effect after both still counts against the claim.
+    if witnessed_early:
+        f3.append("witnessed_before_stated_time")
     if witnessed_at is None or not (before and after_live):
         f3.append("sink_not_shown_live_across_revocation")
     if effect_after:

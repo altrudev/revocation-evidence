@@ -42,6 +42,9 @@ class FixtureTest(unittest.TestCase):
                 elif c["id"] == "R13-no-effect-seen-but-signing-not-bounded":
                     # Two claims need to know when it was signed: the revocation itself, and silence after it.
                     self.assertEqual(["revocation_issued", "no_effect_after_revocation"], changed)
+                elif c["id"] == "R14-witnessed-before-stated-time":
+                    # The same two again: a T the witness contradicts can't place the signing or the sink's rows.
+                    self.assertEqual(["revocation_issued", "no_effect_after_revocation"], changed)
                 else:
                     self.assertEqual(1, len(changed), changed)
 
@@ -98,12 +101,28 @@ class FixtureTest(unittest.TestCase):
                 got = assess(case)["no_effect_after_revocation"]
                 self.assertEqual(NOT_ESTABLISHED, got["status"])
                 self.assertIn("sink_not_shown_live_across_revocation", got["findings"])
-        self.assertEqual(17, judged)
+        self.assertEqual(18, judged)
 
     def test_a_witness_row_well_before_the_stated_time_is_flagged(self):
         base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
         base["revocation"]["witnessed_at"] = "2026-12-10T23:29:00.000Z"
         self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["witnessed_before_stated_time"]}, assess(base)["revocation_issued"])
+
+    def test_a_witness_row_before_the_stated_time_unsettles_claim_3_only_past_the_skew(self):
+        # aeoess, revocation-evidence#2. Skew is 5 s, T is 23:30:00.
+        base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
+        base["revocation"]["witnessed_at"] = "2026-12-10T23:29:55.000Z"
+        self.assertEqual(ESTABLISHED, assess(base)["no_effect_after_revocation"]["status"])
+        base["revocation"]["witnessed_at"] = "2026-12-10T23:29:54.999Z"
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["witnessed_before_stated_time"]}, assess(base)["no_effect_after_revocation"])
+
+    def test_a_witness_row_before_the_stated_time_doesnt_excuse_a_later_effect(self):
+        # An effect after both the witness row and T still contradicts claim 3.
+        base = copy.deepcopy(next(c for c in CASES if c["id"] == "R5-refused-but-effect-landed")["input"])
+        base["revocation"]["witnessed_at"] = "2026-12-10T23:29:00.000Z"
+        got = assess(base)["no_effect_after_revocation"]
+        self.assertEqual(CONTRADICTED, got["status"])
+        self.assertIn("effect_after_revocation", got["findings"])
 
 
 class ClaimOneFindingsTest(unittest.TestCase):

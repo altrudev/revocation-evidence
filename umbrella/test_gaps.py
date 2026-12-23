@@ -217,6 +217,63 @@ class Gaps(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "sink_basis"):
             self.judge(run)
 
+    # aeoess's review (revocation-evidence#2)
+    def test_an_anchor_before_the_stated_time_establishes_neither_claim_1_nor_3(self):
+        # The anchor at 19:35:00, T at 19:36:45, the agent's effect between them at 19:36:23.
+        def early(rows):
+            return rows[:904] + [{**rows[905], "t": "2026-12-17T19:35:00.000Z"}, rows[904], rows[906]]
+        got, _, _ = self.judge(self.witness(early))
+        for claim in ("revocation_issued", "no_effect_after_revocation"):
+            self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["witnessed_before_stated_time"]}, got[claim])
+
+    def test_a_witness_row_of_an_unknown_kind_is_refused(self):
+        def add(kind):
+            return lambda rows: rows[:-1] + [{**rows[904], "kind": kind, "t": "2026-12-17T19:38:06.000Z"}, rows[-1]]
+        self.assertEqual(CONTRADICTED, self.judge(self.witness(add("effect")))[0]["no_effect_after_revocation"]["status"])
+        for kind in ("write", "Effect", "", None):
+            with self.subTest(kind), self.assertRaisesRegex(Refused, "row 907: unknown kind"):
+                self.judge(self.witness(add(kind)))
+
+    def test_a_phone_receipt_of_an_unknown_kind_is_refused(self):
+        def add(kind):
+            return lambda p: p + [{**p[4], "time": "2026-12-15T14:08:00.000Z", "action": {**p[4]["action"], "kind": kind}}]
+        self.assertEqual(CONTRADICTED, self.judge(self.phone(add("tool")))[0]["revocation_enforced"]["status"])
+        for kind in ("exec", "Tool", None):
+            with self.subTest(kind), self.assertRaisesRegex(Refused, "receipt 15: unknown action kind"):
+                self.judge(self.phone(add(kind)))
+        with self.assertRaisesRegex(Refused, "receipt 15: unknown action kind"):
+            self.judge(self.phone(lambda p: p + [{k: v for k, v in p[4].items() if k != "action"}]))
+
+    def test_a_call_cant_pass_under_a_kind_that_isnt_a_call(self):
+        # The same allowed call, labelled as one of the phone's own events or as a manifest change.
+        for kind in ("seal", "log-restart", "filter", "manifest"):
+            with self.subTest(kind), self.assertRaisesRegex(Refused, "receipt 15"):
+                self.judge(self.phone(lambda p: p + [{**p[4], "time": "2026-12-15T14:08:00.000Z", "action": {**p[4]["action"], "kind": kind}}]))
+
+    def test_the_phones_own_filter_event_is_still_read(self):
+        event = {"product": "firewall", "agent": "umbrella", "action": {"kind": "filter", "target": "revoked"}, "rule": "revoked", "decision": "outcome"}
+        got, attempts, _ = self.judge(self.phone(lambda p: p + [{**p[4], "time": "2026-12-15T14:08:00.000Z", **event}]))
+        self.assertEqual(ESTABLISHED, got["revocation_enforced"]["status"])
+        self.assertEqual(2, len(attempts))
+
+    def test_the_result_says_where_the_enforcement_log_ends(self):
+        # A log cut after its last line still verifies: the reader can only name the head it read up to.
+        whole = self.phone(lambda p: p + [{**p[4], "time": "2026-12-15T14:08:00.000Z"}])
+        self.assertEqual(CONTRADICTED, self.judge(whole)[0]["revocation_enforced"]["status"])
+        p = whole / "receipts.jsonl"
+        lines = p.read_bytes().splitlines()
+        p.write_bytes(b"\n".join(lines[:-1]) + b"\n")
+        got, _, notes = self.judge(whole)
+        self.assertEqual(ESTABLISHED, got["revocation_enforced"]["status"])
+        self.assertIn(f"receipts.jsonl ends at receipt 14 (SHA-256 {sha(lines[-2])})", notes)
+        self.assertIn("nothing here shows it's complete", notes)
+
+    def test_with_a_gate_the_result_says_where_the_gate_log_ends(self):
+        run = self.folder(RUN_C)
+        lines = (run / "gate-receipts.jsonl").read_bytes().splitlines()
+        notes = self.judge(run)[2]
+        self.assertIn(f"gate-receipts.jsonl ends at receipt {len(lines)} (SHA-256 {sha(lines[-1])})", notes)
+
     # Command line and fetching
     def test_cli_refuses_an_impossible_clock_skew(self):
         for skew in (1e12, float("inf"), float("nan")):

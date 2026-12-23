@@ -32,6 +32,10 @@ giskard09 showed (agent-evidence-vectors#1051, case R13) that taking the witness
 
 What run 2's witness still shows is narrower: no effect by the agent after the *stated* T, up to the last row at 14:10:04Z. Run 3 has a witness row, and its result is unchanged.
 
+## Second re-read on 23 December: aeoess's review
+
+aeoess rebuilt several logs with throwaway keys (pull request #2) and found three more the reader read too kindly: a witness row earlier than the stated T still let claim 3 pass, and a witness row or a phone receipt of a kind the reader didn't know was passed over. The first is now NOT_ESTABLISHED (case R14) and the other two are refused. The reader also says where each enforcement log ends, because a log with its last lines cut off still verifies. For runs 1 and 2 those ends are the last receipts pinned below. The results of runs 1 to 3 are unchanged.
+
 ## Run 3: through the Band gate, with a witnessed T (`runs/2026-12-17-c/`)
 
 Umbrella 0.6.1 on the same phone, now in a band with the computer: manifests and revocations from the phone go to the computer's gate, which decides every call and signs its own log (Ed25519, hash-chained). The computer is my VPS's test band. The agent was a script acting as the AI through the band's MCP server; the gate calls it `Claude`, the phone's manifest `band-test`. The sink for claim 3 was a watcher on the VPS that posts a witness row for every file written in the one folder the manifest allowed. It reads the disk, not the gate, so it would also have seen a write that went around the gate.
