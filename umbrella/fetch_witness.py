@@ -3,7 +3,9 @@
 """Downloads every row of the witness into one snapshot for a run folder. Stdlib only.
 
 The witness serves at most 1,000 rows a request, so one download is only its first page; `?after=N` gives the
-rows after row N. This joins the pages. It judges nothing: read_umbrella.py checks the chain and the head.
+rows after row N. This joins the pages. When the witness signs its head, the signature that came with
+the first page is written next to the snapshot as witness-head.json. Its public key isn't fetched: get it from
+somewhere other than the witness and put it in witness-public-key.txt. It judges nothing: read_umbrella.py checks the chain and the head.
 
 Run: python3 -I fetch_witness.py <out witness.json> [witness URL]
 """
@@ -16,6 +18,7 @@ WITNESS = "https://altru.dev/witness/"
 def fetch(get):
     """All rows up to the first page's head. `get(after)` returns one page: {"rows": [...], "head": {...}}."""
     rows, page = [], get(0)
+    first = page
     head = page["head"]
     while len(rows) < head["n"]:
         if not page["rows"]:
@@ -23,7 +26,8 @@ def fetch(get):
         rows += page["rows"]
         if len(rows) < head["n"]:
             page = get(len(rows))
-    return {"rows": rows[:head["n"]], "head": head}  # rows added while downloading come after the head: left out
+    signed = {"signed_head": first["signed_head"]} if first.get("signed_head") else {}
+    return {"rows": rows[:head["n"]], "head": head, **signed}  # rows added while downloading come after the head: left out
 
 
 def main(argv):
@@ -36,6 +40,13 @@ def main(argv):
             return json.load(r)
 
     snap = fetch(get)
+    signed = snap.pop("signed_head", None)
+    head_file = Path(argv[1]).with_name("witness-head.json")
+    if signed is not None:
+        head_file.write_text(json.dumps({"body": signed["body"], "sig": signed["sig"]}), encoding="utf-8")
+        print(f"signed head written: {head_file} (needs witness-public-key.txt next to it)")
+    elif head_file.exists():
+        raise SystemExit(f"{head_file} is from another download, and the witness gave no signed head now; nothing written")
     Path(argv[1]).write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
     print(f"{len(snap['rows'])} rows written: {argv[1]}")
 
