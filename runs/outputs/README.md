@@ -1,4 +1,4 @@
-# Raw reader output for runs a and b
+# Raw reader output for runs a, b and c
 
 The complete stdout of `umbrella/read_umbrella.py` for the two runs of 15 December 2026, unedited, regenerated on 23 December 2026 (UTC) with Python 3.14.4 and cryptography 46.0.5 on Linux x86_64. Every command exited 0 and printed nothing on stderr.
 
@@ -11,3 +11,8 @@ The run evidence (receipts, keys, witness snapshot, `run.json`) is byte-identica
 
     git checkout f57f0d4 && cd umbrella
     python3 -I read_umbrella.py ../runs/2026-12-15-a
+
+Run c (17 December 2026), regenerated the same way:
+
+- `2026-12-17-c.reader-d86e423.json`: the reader as published with the run.
+- `2026-12-17-c.reader-92d1260.json`: the current reader. Same results; it also reads the OpenTimestamps proofs and says where the logs end. `run.json` declares the sink's independence since 87e3d8a, and `ots/` was added after the run; the other evidence files are unchanged.
