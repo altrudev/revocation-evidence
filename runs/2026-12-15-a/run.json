@@ -3,5 +3,7 @@
  "witness_agent": "claude",
  "rp_id": "altru.dev",
  "clock_skew_seconds": 5,
- "note": "exported from Umbrella 0.5.3 (14) at 2026-12-15T13:15:38.564387Z"
+ "note": "exported from Umbrella 0.5.3 (14) at 2026-12-15T13:15:38.564387Z",
+ "sink_independent": true,
+ "sink_basis": "the agent's own test command posts a row to the witness on altru.dev, a separate server from the phone and the gate; the row is written when the command runs, whoever approved it"
 }

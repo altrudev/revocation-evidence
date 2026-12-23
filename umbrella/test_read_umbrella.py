@@ -67,7 +67,7 @@ class ReaderTest(unittest.TestCase):
         self.rewitness(run, lambda rows: [r for r in rows if r["kind"] != "anchor"])
         got = assess(build_case(run)[0])
         self.assertEqual(["time_not_witnessed"], got["revocation_issued"]["findings"])
-        self.assertEqual(["effect_not_orderable"], got["no_effect_after_revocation"]["findings"])
+        self.assertEqual(["effect_not_orderable", "sink_not_shown_live_across_revocation"], got["no_effect_after_revocation"]["findings"])
 
     def test_an_anchor_of_the_unsigned_receipt_does_not_bound_the_signature(self):
         # The revocation receipt exists before the passkey signs; only the signed receipt's hash bounds the signing.
@@ -89,7 +89,7 @@ class ReaderTest(unittest.TestCase):
         import base64
         key, prev, lines = Ed25519PrivateKey.generate(), "", []
         for n, r in enumerate(rows, start=1):
-            body = {"seq": n, "time": r["time"], "tool": "vps", "agent": r["agent"], "agent_id": "x", "call": r["call"],
+            body = {"seq": n, "time": r["time"], "tool": "vps", "agent": r["agent"], "agent_id": "key of " + r["agent"], "call": r["call"],
                     "args_sha256": "0" * 64, "rule": "r", "decision": r["decision"], "outcome": r.get("outcome", "ok"), "prev": prev, "alg": "ed25519"}
             unsigned = json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode()
             sig = base64.urlsafe_b64encode(key.sign(unsigned)).rstrip(b"=")

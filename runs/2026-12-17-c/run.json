@@ -4,5 +4,7 @@
  "rp_id": "altru.dev",
  "clock_skew_seconds": 5,
  "note": "exported from Umbrella 0.6.1 (20) at 2026-12-17T19:38:48.924500Z; receipts 1-7 of the export (8, a post-quantum seal made after, left out); gate log copied from the test band's gate on vps-377a113a",
- "gate_agent": "Claude"
+ "gate_agent": "Claude",
+ "sink_independent": true,
+ "sink_basis": "a watcher reads the folder on disk, not the gate, and posts to the witness on altru.dev. The watcher runs on the same computer as the gate, so it is independent of the gate's decisions, not of that computer"
 }
