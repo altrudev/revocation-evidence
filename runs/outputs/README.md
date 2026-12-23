@@ -4,8 +4,9 @@ The complete stdout of `umbrella/read_umbrella.py` for the two runs of 15 Decemb
 
 - `*.reader-48666e4.json`: the reader as first published, reading the runs as first published (commit 48666e4, 15 Dec).
 - `*.reader-f57f0d4.json`: the reader after the 17 December re-read (R10: T was never witnessed), at commit f57f0d4.
+- `*.reader-323969c.json`: the reader after the 23 December re-read (R13: claim 3 needs a bound on the signing too), at commit 323969c. The current result.
 
-The run evidence (receipts, keys, witness snapshot, `run.json`) is byte-identical at both commits; only the reader and `expected.json` changed. To reproduce one:
+The run evidence (receipts, keys, witness snapshot, `run.json`) is byte-identical at the first two commits; only the reader and `expected.json` changed. At 323969c `run.json` also declares whether the sink is independent; the other evidence files are the same. To reproduce one:
 
     git checkout f57f0d4 && cd umbrella
     python3 -I read_umbrella.py ../runs/2026-12-15-a
