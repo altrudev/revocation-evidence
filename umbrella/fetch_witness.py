@@ -12,6 +12,9 @@ Run: python3 -I fetch_witness.py <out witness.json> [witness URL]
 import json, sys, urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import strict_json  # noqa: E402
+
 WITNESS = "https://altru.dev/witness/"
 
 
@@ -37,7 +40,7 @@ def main(argv):
 
     def get(after):
         with urllib.request.urlopen(f"{url}?after={after}", timeout=30) as r:
-            return json.load(r)
+            return strict_json.loads(r.read())
 
     snap = fetch(get)
     signed = snap.pop("signed_head", None)

@@ -67,6 +67,37 @@ def write(lines):
 
 
 class Guards(unittest.TestCase):
+    # Told apart by their message: without them another check would refuse the same input for another reason
+    def test_a_key_on_another_curve_is_refused(self):
+        der = ec.generate_private_key(ec.SECP384R1()).public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+        with self.assertRaisesRegex(Refused, "not a P-256 public key"):
+            receipts(write([]), b64(der))
+        known = bytes.fromhex("06082a8648ce3d030107")  # P-256's identifier; changed, it names no curve at all
+        p256 = base64.urlsafe_b64decode(PhoneLog().pub + "==")
+        self.assertIn(known, p256)
+        with self.assertRaisesRegex(Refused, "not a P-256 public key"):
+            receipts(write([]), b64(p256.replace(known, known[:-1] + b"\x7f")))
+
+    def test_a_gate_line_with_anything_after_its_signature_is_refused(self):
+        k = GateLog()
+        with self.assertRaisesRegex(Refused, "own form"):
+            gate_receipts(write([k.chain(["a"])[0] + b" "]), k.pub)
+
+    def test_a_witness_file_without_a_list_of_rows_is_refused(self):
+        for bad in ([], {}, {"rows": {}}):
+            p = tmpdir() / "witness.json"
+            p.write_text(json.dumps(bad))
+            with self.assertRaisesRegex(Refused, "rows must be a list"):
+                witness_rows(p)
+
+    def test_a_log_without_a_revocation_of_the_agent_is_refused(self):
+        run = tmpdir() / "run"
+        shutil.copytree(RUN_C, run)
+        config = json.loads((run / "run.json").read_text())
+        (run / "run.json").write_text(json.dumps({**config, "agent": "nobody"}))
+        with self.assertRaisesRegex(Refused, "no revocation of nobody"):
+            build_case(run)
+
     # Phone receipts (P-256)
     def test_phone_log_controls_pass(self):
         k = PhoneLog()

@@ -8,11 +8,14 @@ Run: python3 -I unpack.py <umbrella-evidence-....json> <witness.json> <agent> <o
 import json, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import strict_json  # noqa: E402
+
 
 def main(argv):
     if len(argv) not in (5, 6):
         raise SystemExit(__doc__)
-    bundle = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
+    bundle = strict_json.loads(Path(argv[1]).read_text(encoding="utf-8"))
     if bundle.get("v") != "umbrella-evidence/1":
         raise SystemExit("not an umbrella-evidence/1 file")
     if not bundle.get("principal_passkey"):
