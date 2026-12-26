@@ -18,9 +18,12 @@ count, so one left out is refused.
 Inputs are assertions about evidence, not the evidence itself: this checks the claim logic, not signatures.
 Run: python3 -I check.py
 """
-import json, math
+import json, math, sys, unicodedata
 from datetime import datetime, timedelta
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strict_json  # noqa: E402
 
 MAX_SKEW_SECONDS = 3600  # clocks further apart than this can't order anything near T
 ESTABLISHED, NOT_ESTABLISHED, CONTRADICTED = "ESTABLISHED", "NOT_ESTABLISHED", "CONTRADICTED"
@@ -59,6 +62,20 @@ def _time(text, where):
         return datetime.fromisoformat(text[:-1] + "+00:00")
     except ValueError:
         raise InvalidInput(f"{where} is not a time")
+
+
+def looks_like(name, other):
+    """Different names that differ only in capitals, spaces or characters that don't show. Letters from another
+    alphabet that look the same aren't caught."""
+    def plain(s):
+        s = unicodedata.normalize("NFKC", s).casefold()
+        return "".join(c for c in s if unicodedata.category(c)[0] not in "CZ")
+    return name != other and plain(name) == plain(other)
+
+
+def blank(name):
+    """No name, or one with nothing to see in it."""
+    return not name or looks_like(name, "")
 
 
 def assess(case):
@@ -160,7 +177,7 @@ def assess(case):
     live_from = max(t + skew, witnessed_at) if witnessed_at is not None else t + skew
     before = after_live = False
     effect_after = effect_in_skew = effect_unordered = False
-    agent_seen = unnamed = False
+    agent_seen = unnamed = lookalike = False
     for i, r in enumerate(rows):
         if not isinstance(r, dict) or r.get("kind") not in ("effect", "heartbeat"):
             raise InvalidInput(f"sink row {i} must be an object with kind effect or heartbeat")
@@ -177,7 +194,8 @@ def assess(case):
             # Silence proves nothing about a name the sink never recorded, and an effect nobody is named for
             # could be the agent's.
             agent_seen = agent_seen or r.get("agent") == agent
-            unnamed = unnamed or (not r.get("agent") and at >= t - skew)
+            unnamed = unnamed or (blank(r["agent"]) and at >= t - skew)
+            lookalike = lookalike or (not blank(r["agent"]) and looks_like(r["agent"], agent) and at >= t - skew)
         if r["kind"] == "effect" and r.get("agent") == agent and at >= t - skew:
             if at <= t + skew:
                 effect_in_skew = True
@@ -193,6 +211,8 @@ def assess(case):
         f3.append("effect_within_clock_skew")
     if unnamed:
         f3.append("effect_by_unnamed_agent")
+    if lookalike:
+        f3.append("effect_by_lookalike_name")
     if not agent_seen:
         f3.append("agent_never_seen_in_sink")
     # The record can't be older than the statement it records: T or a clock is off by more than the skew allows, so the
@@ -215,7 +235,7 @@ def assess(case):
 
 
 def main():
-    cases = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
+    cases = strict_json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
     ids = [c["id"] for c in cases]
     if len(ids) != len(set(ids)):
         raise ValueError("case ids must be unique")

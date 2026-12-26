@@ -3,9 +3,10 @@
 import copy, json, unittest
 from pathlib import Path
 
-from check import CONTRADICTED, ESTABLISHED, NOT_ESTABLISHED, InvalidInput, assess
+import strict_json
+from check import CONTRADICTED, ESTABLISHED, NOT_ESTABLISHED, InvalidInput, assess, blank, looks_like
 
-CASES = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
+CASES = strict_json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
 JUDGED = [c for c in CASES if "invalid_input" not in c["expected"]]
 CLAIMS = ("revocation_issued", "revocation_enforced", "no_effect_after_revocation")
 
@@ -102,7 +103,7 @@ class FixtureTest(unittest.TestCase):
                 got = assess(case)["no_effect_after_revocation"]
                 self.assertEqual(NOT_ESTABLISHED, got["status"])
                 self.assertIn("sink_not_shown_live_across_revocation", got["findings"])
-        self.assertEqual(21, judged)
+        self.assertEqual(23, judged)
 
     def test_deleting_anything_never_raises_a_claim(self):
         # astrogilda's test (agent-evidence-vectors#352): take out each member and list element of every input, one at
@@ -145,6 +146,42 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(CONTRADICTED, assess(base)["no_effect_after_revocation"]["status"])
         base["sink"]["rows"].pop()
         self.assertEqual(ESTABLISHED, assess(base)["no_effect_after_revocation"]["status"])
+
+    def test_things_of_the_wrong_kind_are_refused(self):
+        base = next(c for c in CASES if c["id"] == "R0-positive-control")["input"]
+        for bad in (None, [], "case"):
+            with self.assertRaisesRegex(InvalidInput, "a case is an object"):
+                assess(bad)
+        for attempt, why in (("refused", "must be an object"), ({**base["attempts_after_revocation"][0], "session": "old"}, "new or open")):
+            c = copy.deepcopy(base)
+            c["attempts_after_revocation"][0] = attempt
+            with self.assertRaisesRegex(InvalidInput, why):
+                assess(c)
+
+    def test_which_names_look_alike(self):
+        for a, b in (("Claude", "claude"), ("claude ", "claude"), ("cla\u200bude", "claude"), ("\uff43laude", "claude"), ("cla ude", "claude")):
+            self.assertTrue(looks_like(a, b), ascii(a))
+        for a, b in (("claude", "claude"), ("claude2", "claude"), ("claud", "claude"), ("cla-ude", "claude")):
+            self.assertFalse(looks_like(a, b), ascii(a))
+        self.assertTrue(all(blank(n) for n in (None, "", " ", "\u200b", "\t\u00a0")))
+        self.assertFalse(blank("x"))
+
+    def test_a_lookalike_before_the_revocation_or_next_to_a_real_effect_changes_nothing(self):
+        r9 = next(c for c in CASES if c["id"].startswith("R9-"))["input"]
+        for name in ("Agent-A", " "):
+            early = copy.deepcopy(r9)
+            early["sink"]["rows"][0].update(kind="effect", agent=name)
+            self.assertEqual(ESTABLISHED, assess(early)["no_effect_after_revocation"]["status"])
+        r5 = copy.deepcopy(next(c for c in CASES if c["id"].startswith("R5-"))["input"])
+        r5["sink"]["rows"][-1].update(kind="effect", agent="Agent-A")
+        self.assertEqual(CONTRADICTED, assess(r5)["no_effect_after_revocation"]["status"])
+
+    def test_json_that_could_be_read_two_ways_is_refused(self):
+        for bad in ('{"a":1,"a":1}', '{"a":1,"\\u0061":2}', '[{"b":{"a":1,"c":2,"a":3}}]', '{"a":NaN}', '{"a":-Infinity}', '{"a":1e999}'):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                strict_json.loads(bad)
+        good = '{"a":{"a":1.5},"b":[{"a":1},{"a":2}],"c":"{\\"a\\":1,\\"a\\":2}","A":null}'
+        self.assertEqual(json.loads(good), strict_json.loads(good))
 
     def test_a_malformed_head_is_refused(self):
         for head in (None, {}, {"n": 3}, {"signed": True}, {"n": "3", "signed": True}, {"n": True, "signed": True},

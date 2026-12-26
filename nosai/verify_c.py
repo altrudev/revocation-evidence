@@ -17,6 +17,9 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import strict_json  # noqa: E402
+
 
 def b64d(s):
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
@@ -28,7 +31,7 @@ def canon(obj):
 
 def verified(rec, pub):
     load_der_public_key(b64d(pub)).verify(b64d(rec["sig"]), rec["body"].encode(), ec.ECDSA(hashes.SHA256()))
-    return json.loads(rec["body"])
+    return strict_json.loads(rec["body"])
 
 
 def binds(ack, rev, rev_digest, point_id):
@@ -38,13 +41,13 @@ def binds(ack, rev, rev_digest, point_id):
 
 def main(folder):
     f = Path(folder)
-    keys = json.loads((f / "keys.json").read_text())
-    rev_rec = json.loads((f / "revocation.json").read_text())
+    keys = strict_json.loads((f / "keys.json").read_text())
+    rev_rec = strict_json.loads((f / "revocation.json").read_text())
     rev = verified(rev_rec, keys["principal_public_key"])
     rev_digest = hashlib.sha256(rev_rec["body"].encode()).hexdigest()
     out = {"revocation_issued": "established"}
     if (f / "point-log.jsonl").exists():
-        recs = [json.loads(l) for l in (f / "point-log.jsonl").read_text().splitlines() if l]
+        recs = [strict_json.loads(l) for l in (f / "point-log.jsonl").read_text().splitlines() if l]
         prev = keys["point_log_prev_at_41"]
         bodies = []
         for r in recs:
@@ -62,8 +65,8 @@ def main(folder):
         else:
             out["admission"] = "unclassified"
     else:
-        ack = verified(json.loads((f / "ack.json").read_text()), keys["point_public_key"])
-        adm = verified(json.loads((f / "admission.json").read_text()), keys["point_public_key"])
+        ack = verified(strict_json.loads((f / "ack.json").read_text()), keys["point_public_key"])
+        adm = verified(strict_json.loads((f / "admission.json").read_text()), keys["point_public_key"])
         out["notice_received"] = "established" if binds(ack, rev, rev_digest, keys["point_id"]) else "unestablished"
         out["admission"] = "unclassified"
         out["order_evidence"] = "none: separately signed records, no chain, sequence or time"

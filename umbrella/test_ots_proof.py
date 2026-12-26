@@ -4,7 +4,7 @@ import hashlib, json, shutil, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
-import read_umbrella
+import ots_proof, read_umbrella
 from ots_proof import MAGIC, PENDING, BadProof, read
 from test_gaps import sign_head
 from read_umbrella import Refused, bitcoin_bound, build_case
@@ -69,6 +69,23 @@ class ProofTest(unittest.TestCase):
         fake = bytes(36) + self.commitment() + (1700000000).to_bytes(4, "little") + bytes.fromhex("ffff7f20") + bytes(4)
         with self.assertRaisesRegex(BadProof, "too little work"):
             read(*self.proof(), {"980615": fake.hex()})
+
+    def test_a_header_that_isnt_80_bytes_or_has_no_valid_target_is_refused(self):
+        real = bytes.fromhex(HEADERS["980615"])
+        with self.assertRaisesRegex(BadProof, "80 bytes"):
+            read(*self.proof(), {"980615": real.hex() + "00"})
+        for bits in ("ffff8020", "00000020", "ffff7f21", "01000001", "ffff7f22"):  # negative, zero, too large twice, shifted to zero
+            with self.subTest(bits), self.assertRaisesRegex(BadProof, "target is invalid"):
+                read(*self.proof(), {"980615": (real[:72] + bytes.fromhex(bits) + real[76:]).hex()})
+
+    def test_a_proof_built_to_exhaust_the_reader_is_refused(self):
+        start = MAGIC + b"\x01\x08" + hashlib.sha256(b"x").digest()
+        end = b"\x00" + PENDING + b"\x00"
+        for ops, why in ((b"\x08" * 257, "nests too deep"), (b"\xf0" + b"\xff" * 10 + b"\x01", "number in the proof is too long"),
+                         (b"\xf0\xff\xff\x7f", "field in the proof is too long"), (b"\xf3" * 8, "grows too long")):
+            with self.subTest(why), self.assertRaisesRegex(BadProof, why):
+                read(start + ops + end, b"x", {})
+        self.assertEqual(1, read(start + b"\x08" * 200 + end, b"x", {})["pending"])
 
     def test_not_a_proof(self):
         with self.assertRaisesRegex(BadProof, "not an OpenTimestamps proof"):

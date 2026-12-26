@@ -35,15 +35,16 @@ Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder>
 import base64, datetime, hashlib, json, sys
 from pathlib import Path
 
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strict_json  # noqa: E402
 from ots_proof import BadProof, read as read_ots  # noqa: E402
-from check import InvalidInput, _time, assess  # noqa: E402
+from check import InvalidInput, _time, assess, looks_like  # noqa: E402
 
 ZERO = "0" * 64
 STATEMENT_FIELDS = {"v", "agent", "manifest_hash", "revoked_at", "receipt_seq", "receipt_hash", "scope"}
@@ -59,7 +60,10 @@ def b64url(s):
 
 
 def key(text):
-    k = load_der_public_key(b64url(text.strip()))
+    try:
+        k = load_der_public_key(b64url(text.strip()))
+    except UnsupportedAlgorithm:
+        raise Refused("not a P-256 public key")
     if not isinstance(k, ec.EllipticCurvePublicKey) or k.curve.name != "secp256r1":
         raise Refused("not a P-256 public key")
     return k
@@ -77,9 +81,9 @@ def receipts(path, pub_text):
     elif lines:
         lines.pop()  # torn
     for n, raw in enumerate(lines, start=1):
-        outer = json.loads(raw)
+        outer = strict_json.loads(raw)
         body_text = outer["body"]
-        body = json.loads(body_text)
+        body = strict_json.loads(body_text)
         if body.get("seq") != n or body.get("prev") != prev or body.get("key") != key_id or body.get("alg") != "ecdsa-p256-sha256":
             raise Refused(f"receipt {n}: the chain or key doesn't hold")
         try:
@@ -111,7 +115,7 @@ def gate_receipts(path, pub_text):
     pub = ed25519.Ed25519PublicKey.from_public_bytes(b64url(pub_text.strip()))
     out, prev = [], ""
     for n, raw in enumerate(path.read_bytes().splitlines(), start=1):
-        r = json.loads(raw)
+        r = strict_json.loads(raw)
         if r.get("seq") != n or r.get("prev") != prev or r.get("alg") != "ed25519":
             raise Refused(f"gate receipt {n}: the chain doesn't hold")
         tail = b',"sig":"' + r["sig"].encode() + b'"}'
@@ -165,7 +169,7 @@ def gate_attempts(gate, agent, t, notes=None, manifests=()):
         args = gate[rev].get("args") or "{}"
         if hashlib.sha256(args.encode("utf-8")).hexdigest() != gate[rev].get("args_sha256"):
             raise Refused(f"gate receipt {gate[rev]['seq']}: args don't match their hash")
-        named = json.loads(args).get("manifest_sha256")
+        named = strict_json.loads(args).get("manifest_sha256")
         if not named:
             notes.append("the gate's revocation names no manifest (it held none for the agent), so it's tied to the phone's by name and time only")
         elif any(named != m for m in manifests):
@@ -173,6 +177,8 @@ def gate_attempts(gate, agent, t, notes=None, manifests=()):
     ids = {r["agent_id"] for r in gate if r.get("agent") == agent and r.get("agent_id")}
     out, running, unanswered, over_t = [], {}, 0, 0
     for i, r in enumerate(gate):
+        if i > rev and r.get("agent_id") not in ids:
+            same_name(f"gate receipt {r['seq']}", r.get("agent"), agent)
         if (r.get("agent") != agent and r.get("agent_id") not in ids) or r.get("call") in ("revoke_manifest", "install_manifest"):
             continue
         if r.get("decision") in GATE_UNDECIDED:
@@ -205,6 +211,12 @@ def gate_attempts(gate, agent, t, notes=None, manifests=()):
     if unanswered:
         notes.append(f"gate: {unanswered} call(s) not answered (the request ended first); neither admitted nor refused")
     return out
+
+
+def same_name(where, name, agent):
+    """Refuses a receipt whose agent only looks like the one judged: whose call it was can't be told."""
+    if isinstance(name, str) and looks_like(name, agent):
+        raise Refused(f"{where}: the agent {name!a} only looks like {agent!a}")
 
 
 def check_phone_kinds(log):
@@ -240,6 +252,8 @@ def phone_attempts(log, rev, agent, notes):
         # How a question ended elsewhere is written under the gate's name for the agent: matched by the question
         elsewhere = b.get("decision") == "outcome" and b.get("rule") == "done" and b.get("ref") in asked
         kind = (b.get("action") or {}).get("kind")
+        if b["seq"] > rev["body"]["seq"] and kind in PHONE_CALLS and not elsewhere:
+            same_name(f"receipt {b['seq']}", b.get("agent"), agent)
         if b["seq"] <= rev["body"]["seq"] or kind not in PHONE_CALLS or not (b.get("agent") == agent or elsewhere):
             continue
         if b.get("decision") in PHONE_ADMITTED or (elsewhere and b.get("note") == "approve"):
@@ -261,14 +275,14 @@ def phone_attempts(log, rev, agent, notes):
 def witness_rows(path, notes=None):
     """The rows, chain checked. When the snapshot carries the witness's head {n, hash}, its last row must be that head:
     a snapshot cut short (rows after an effect dropped) is refused, not judged. Without a head that can't be seen."""
-    snap = json.loads(path.read_text(encoding="utf-8"))
+    snap = strict_json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(snap, dict) or not isinstance(snap.get("rows"), list):
         raise Refused("witness.json: rows must be a list")
     lines = [r["line"] for r in snap["rows"]]
     prev = ZERO
     rows = []
     for i, line in enumerate(lines, start=1):
-        row = json.loads(line)
+        row = strict_json.loads(line)
         if not isinstance(row, dict) or row.get("n") != i or row.get("prev") != prev:
             raise Refused(f"witness row {i}: the chain doesn't hold (changed, removed or reordered rows)")
         if row.get("kind") not in WITNESS_KINDS:
@@ -298,22 +312,22 @@ def signed_head(folder, notes, t):
             raise Refused("witness-public-key.txt is here but witness-head.json is missing")
         notes.append("the witness's head isn't signed (no witness-head.json): rows could have been dropped and the rest chained again, so claim 3 isn't established")
         return None
-    outer = json.loads(head_file.read_text(encoding="utf-8"))
+    outer = strict_json.loads(head_file.read_text(encoding="utf-8"))
     body_text = outer["body"]
     try:
         ed25519.Ed25519PublicKey.from_public_bytes(b64url(key_file.read_text().strip())).verify(b64url(outer["sig"]), body_text.encode("utf-8"))
     except InvalidSignature:
         raise Refused("witness-head.json: signature doesn't verify")
-    head = json.loads(body_text)
+    head = strict_json.loads(body_text)
     if not isinstance(head, dict) or set(head) != HEAD_FIELDS or head["v"] != "umbrella-witness-head/1" or type(head["n"]) is not int or head["n"] < 1:
         raise Refused("witness-head.json: not an umbrella-witness-head/1 body")
-    lines = [r["line"] for r in json.loads((folder / "witness.json").read_text(encoding="utf-8"))["rows"]]
+    lines = [r["line"] for r in strict_json.loads((folder / "witness.json").read_text(encoding="utf-8"))["rows"]]
     if head["n"] > len(lines):
         raise Refused(f"witness-head.json signs row {head['n']}, but the snapshot has {len(lines)} rows")
     row = lines[head["n"] - 1]
     if hashlib.sha256(row.encode("utf-8")).hexdigest() != head["hash"]:
         raise Refused(f"witness row {head['n']} isn't the one the witness signed (rows changed or removed, then chained again)")
-    if _time(head["t"], "witness-head.json t") < _time(json.loads(row)["t"], f"witness row {head['n']}.t"):
+    if _time(head["t"], "witness-head.json t") < _time(strict_json.loads(row)["t"], f"witness row {head['n']}.t"):
         raise Refused("witness-head.json is dated before the row it signs")
     late = round((_time(head["t"], "t") - _time(t, "T")).total_seconds())
     notes.append(f"the witness signed its head at row {head['n']} ({head['t']}, {late} s after T): until then its operator could have changed the rows unseen; rows removed after that one can't be seen, and the signature shows what the witness's operator signed, not that the operator left nothing out")
@@ -331,14 +345,14 @@ def signed_revocation(signed, rev, run, principal_text):
     """The claim-1 facts for one revocation-signed receipt about revocation receipt `rev`."""
     b = signed["body"]
     st_text = b.get("statement", "")
-    st = json.loads(st_text)
+    st = strict_json.loads(st_text)
     facts = {"signed": True}
     sig_ok = isinstance(st, dict) and set(st) == STATEMENT_FIELDS and canonical(st) == st_text
     digest = hashlib.sha256(st_text.encode("utf-8")).digest()
     try:
         cdj = b64url(b["client_data_json"])
         auth = b64url(b["authenticator_data"])
-        client = json.loads(cdj)
+        client = strict_json.loads(cdj)
         sig_ok = sig_ok and client.get("type") == "webauthn.get" and client.get("challenge") == base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
         sig_ok = sig_ok and auth[:32] == hashlib.sha256(run["rp_id"].encode()).digest() and (auth[32] & 0x05) == 0x05  # user present and verified
         key(b["public_key"]).verify(b64url(b["signature"]), auth + hashlib.sha256(cdj).digest(), ec.ECDSA(hashes.SHA256()))
@@ -354,7 +368,7 @@ def signed_revocation(signed, rev, run, principal_text):
 
 
 def build_case(folder, facts=None):
-    run = json.loads((folder / "run.json").read_text())
+    run = strict_json.loads((folder / "run.json").read_text())
     notes = []
     log = receipts(folder / "receipts.jsonl", (folder / "receipt-public-key.txt").read_text())
     check_phone_kinds(log)
@@ -391,7 +405,7 @@ def build_case(folder, facts=None):
         manifests = {r["body"]["action"]["target"] for w, r in events if w == "granted"
                      and r["body"]["seq"] == max((g["body"]["seq"] for v, g in events if v == "granted" and g["body"]["seq"] < rev["body"]["seq"]), default=0)}
         if signed:
-            manifests.add(json.loads(signed[-1]["body"]["statement"])["manifest_hash"])
+            manifests.add(strict_json.loads(signed[-1]["body"]["statement"])["manifest_hash"])
         attempts = gate_attempts(gate, run["gate_agent"], t, notes, manifests)
         notes.append("claim 2 is read from the computer's gate log; every Band call is decided there on its own, and the gate has no session that outlives a decision, so none is counted as open")
     else:
@@ -423,6 +437,11 @@ def build_case(folder, facts=None):
     sink_rows = [{"n": w["n"], "time": w["t"], "kind": "effect" if w["kind"] == "effect" else "heartbeat",
                   **({"agent": w.get("agent") or None} if w["kind"] == "effect" else {})} for w in wrows]
     head_n = signed_head(folder, notes, t)
+    who = run.get("witness_agent", agent)
+    others = sorted({w["agent"] for w in wrows if w["kind"] == "effect" and w.get("agent") and w["agent"] != who
+                     and _time(w["t"], "t") >= _time(t, "T")}, key=str)
+    if others:
+        notes.append(f"the witness holds effects after T under other names than {who!a}, not judged here: {', '.join(ascii(o) for o in others)}. Check that none of them is the same agent")
     case = {
         "agent": run.get("witness_agent", agent),  # the agent's name in the sink
         "clock_skew_seconds": run["clock_skew_seconds"],
@@ -442,9 +461,9 @@ def bitcoin_bound(folder, anchored, t):
     if not d.is_dir():
         return None
     hp = d / "bitcoin-headers.json"
-    headers = json.loads(hp.read_text()) if hp.exists() else {}
-    lines = [r["line"] for r in json.loads((folder / "witness.json").read_text(encoding="utf-8"))["rows"]]
-    rows = {hashlib.sha256(l.encode("utf-8")).hexdigest(): json.loads(l) for l in lines}
+    headers = strict_json.loads(hp.read_text()) if hp.exists() else {}
+    lines = [r["line"] for r in strict_json.loads((folder / "witness.json").read_text(encoding="utf-8"))["rows"]]
+    rows = {hashlib.sha256(l.encode("utf-8")).hexdigest(): strict_json.loads(l) for l in lines}
     head_file = folder / "witness-head.json"
     head_sha = hashlib.sha256(head_file.read_bytes()).hexdigest() if head_file.exists() else None
     proofs, blocks, head_blocks = [], [], []

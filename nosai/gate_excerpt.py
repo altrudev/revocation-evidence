@@ -19,6 +19,10 @@ before it. A run of redacted lines is bound only at its ends; the hashes and pre
 checkable later against the full log (whose head the owner keeps).
 """
 import base64, hashlib, json, re, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import strict_json  # noqa: E402
 
 SIG_TAIL = re.compile(rb',"sig":"[A-Za-z0-9_-]*={0,2}"\}$')
 
@@ -35,7 +39,7 @@ def make(first, last, keep, files):
                 raw = raw.rstrip(b"\n")
                 if not raw:
                     continue
-                seq = json.loads(raw)["seq"]
+                seq = strict_json.loads(raw)["seq"]
                 if first <= seq <= last:
                     lines[seq] = raw
     missing = [s for s in range(first, last + 1) if s not in lines]
@@ -47,7 +51,7 @@ def make(first, last, keep, files):
         if s in keep:
             out.write(raw + b"\n")
         else:
-            prev = json.loads(raw)["prev"]
+            prev = strict_json.loads(raw)["prev"]
             out.write(json.dumps({"seq": s, "redacted": True, "line_sha256": lhash(raw), "prev": prev}, separators=(",", ":")).encode() + b"\n")
 
 
@@ -60,7 +64,7 @@ def check(path, pub_b64):
     for n, raw in enumerate(open(path, "rb").read().split(b"\n"), 1):
         if not raw:
             continue
-        r = json.loads(raw)
+        r = strict_json.loads(raw)
         if prev_seq is not None and r["seq"] != prev_seq + 1:
             raise SystemExit(f"line {n}: number {r['seq']} doesn't follow {prev_seq}")
         if prev_hash is not None and r["prev"] != prev_hash:
