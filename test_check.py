@@ -177,10 +177,10 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(CONTRADICTED, assess(r5)["no_effect_after_revocation"]["status"])
 
     def test_json_that_could_be_read_two_ways_is_refused(self):
-        for bad in ('{"a":1,"a":1}', '{"a":1,"\\u0061":2}', '[{"b":{"a":1,"c":2,"a":3}}]', '{"a":NaN}', '{"a":-Infinity}', '{"a":1e999}'):
+        for bad in ('{"a":1,"a":1}', '{"a":1,"\\u0061":2}', '[{"b":{"a":1,"c":2,"a":3}}]', '{"agent":1,"Agent":2}', '{"a":NaN}', '{"a":-Infinity}', '{"a":1e999}'):
             with self.subTest(bad), self.assertRaises(ValueError):
                 strict_json.loads(bad)
-        good = '{"a":{"a":1.5},"b":[{"a":1},{"a":2}],"c":"{\\"a\\":1,\\"a\\":2}","A":null}'
+        good = '{"a":{"a":1.5},"b":[{"a":1},{"a":2}],"c":"{\\"a\\":1,\\"a\\":2}","d":null}'
         self.assertEqual(json.loads(good), strict_json.loads(good))
 
     def test_a_malformed_head_is_refused(self):

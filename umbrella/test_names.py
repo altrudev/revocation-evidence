@@ -67,7 +67,7 @@ class Names(test_gaps.Gaps):
 
     def test_a_witness_row_that_says_two_things_is_refused(self):
         for a, b in (('"agent":"claude"', '"agent":"claude","agent":"someone-else"'), ('"agent":"claude"', '"\\u0061gent":"claude","agent":"someone-else"'),
-                     ('"kind":"effect"', '"kind":"effect","kind":"heartbeat"')):
+                     ('"kind":"effect"', '"kind":"effect","kind":"heartbeat"'), ('"agent":"claude"', '"agent":"someone-else","Agent":"claude"')):
             with self.subTest(b):
                 self.refused(self.witness_text(lambda l: l.replace(a, b)))
 

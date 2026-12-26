@@ -3,16 +3,17 @@
 
 RFC 8259 leaves an object that lists a name twice undefined. Python keeps the last value, other parsers keep the first
 or refuse, so two readers of the same signed record could see different agents or decisions in it. Such a record is
-refused, and so are NaN, Infinity and numbers too large for a float, which JSON doesn't have.
+refused, and so are names that differ only in capitals (Go reads "Agent" as "agent"), NaN, Infinity and numbers too large for a float, which JSON doesn't have.
 """
 import json, math
 
 
 def _once(pairs):
-    out = {}
+    out, seen = {}, set()
     for name, value in pairs:
-        if name in out:
+        if name.casefold() in seen:
             raise ValueError(f"{name!a} is listed twice in one object")
+        seen.add(name.casefold())
         out[name] = value
     return out
 
