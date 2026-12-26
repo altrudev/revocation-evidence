@@ -59,6 +59,8 @@ class ReaderTest(unittest.TestCase):
             lines.append({"line": line})
             prev = hashlib.sha256(line.encode()).hexdigest()
         p.write_text(json.dumps({"rows": lines}))
+        for f in ("witness-head.json", "witness-public-key.txt"):  # they signed the rows as they were
+            (run / f).unlink()
 
     def test_without_the_anchor_row_claim_1_is_not_established_and_the_effect_is_not_orderable(self):
         run = self.tampered(lambda r: None)
@@ -67,7 +69,7 @@ class ReaderTest(unittest.TestCase):
         self.rewitness(run, lambda rows: [r for r in rows if r["kind"] != "anchor"])
         got = assess(build_case(run)[0])
         self.assertEqual(["time_not_witnessed"], got["revocation_issued"]["findings"])
-        self.assertEqual(["effect_not_orderable", "sink_not_shown_live_across_revocation"], got["no_effect_after_revocation"]["findings"])
+        self.assertEqual(["effect_not_orderable", "sink_not_shown_live_across_revocation", "sink_head_not_signed"], got["no_effect_after_revocation"]["findings"])
 
     def test_an_anchor_of_the_unsigned_receipt_does_not_bound_the_signature(self):
         # The revocation receipt exists before the passkey signs; only the signed receipt's hash bounds the signing.

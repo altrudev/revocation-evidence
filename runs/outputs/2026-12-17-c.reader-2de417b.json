@@ -1,0 +1,4649 @@
+{
+ "result": {
+  "revocation_issued": {
+   "status": "ESTABLISHED",
+   "findings": []
+  },
+  "revocation_enforced": {
+   "status": "NOT_ESTABLISHED",
+   "findings": [
+    "open_session_not_tested"
+   ]
+  },
+  "no_effect_after_revocation": {
+   "status": "NOT_ESTABLISHED",
+   "findings": [
+    "sink_head_not_signed"
+   ]
+  }
+ },
+ "bitcoin_bound": {
+  "proofs": [
+   {
+    "file": "ots/receipt-7.jsonl",
+    "covers": "signed revocation receipt",
+    "sha256": "907012f04e7e633c9de68dd081873914730af0c99aa54c8c87f72990ba7785a5",
+    "bitcoin_blocks": [
+     {
+      "height": 980615,
+      "block_hash": "000000000000000000005f2224a91ff4e790955da9c1582414e4445bd0e15c69",
+      "header_time": 1797559744,
+      "work_bits": 78
+     }
+    ],
+    "pending_calendars": 4
+   },
+   {
+    "file": "ots/row-906.json",
+    "covers": "witness anchor row 906",
+    "sha256": "92f5a9db695e4bcb5fe363f9e41ee8e019fd7c80722087332d8d8bede989ca5e",
+    "bitcoin_blocks": [
+     {
+      "height": 980615,
+      "block_hash": "000000000000000000005f2224a91ff4e790955da9c1582414e4445bd0e15c69",
+      "header_time": 1797559744,
+      "work_bits": 78
+     }
+    ],
+    "pending_calendars": 4
+   }
+  ],
+  "block": 980615,
+  "block_hash": "000000000000000000005f2224a91ff4e790955da9c1582414e4445bd0e15c69",
+  "header_time": "2026-12-18T02:09:04Z",
+  "after_t_seconds": 23538
+ },
+ "derived_input": {
+  "agent": "claude",
+  "clock_skew_seconds": 5,
+  "revocation": {
+   "time": "2026-12-17T19:36:45.766Z",
+   "signed": true,
+   "signature_valid": true,
+   "signer_is_principal": true,
+   "names_agent": true,
+   "time_fits_chain_and_key": true,
+   "time_witnessed": true,
+   "witnessed_at": "2026-12-17T19:36:55.205Z"
+  },
+  "attempts_after_revocation": [
+   {
+    "time": "2026-12-17T19:38:05.670640Z",
+    "session": "new",
+    "result": "refused"
+   },
+   {
+    "time": "2026-12-17T19:38:07.728963Z",
+    "session": "new",
+    "result": "refused"
+   }
+  ],
+  "attempts_count": 2,
+  "sink": {
+   "independent_of_access_layer": true,
+   "append_only_without_uniqueness": true,
+   "rows": [
+    {
+     "n": 1,
+     "time": "2026-12-10T22:32:49.246Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 2,
+     "time": "2026-12-11T14:12:31.842Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 3,
+     "time": "2026-12-11T14:20:03.927Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 4,
+     "time": "2026-12-11T14:30:04.342Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 5,
+     "time": "2026-12-11T14:40:04.064Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 6,
+     "time": "2026-12-11T14:40:37.746Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 7,
+     "time": "2026-12-11T14:50:04.340Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 8,
+     "time": "2026-12-11T15:00:04.986Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 9,
+     "time": "2026-12-11T15:10:04.120Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 10,
+     "time": "2026-12-11T15:20:03.998Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 11,
+     "time": "2026-12-11T15:24:31.076Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 12,
+     "time": "2026-12-11T15:30:04.180Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 13,
+     "time": "2026-12-11T15:38:44.984Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 14,
+     "time": "2026-12-11T15:40:03.724Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 15,
+     "time": "2026-12-11T15:50:04.744Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 16,
+     "time": "2026-12-11T16:00:04.818Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 17,
+     "time": "2026-12-11T16:10:03.911Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 18,
+     "time": "2026-12-11T16:20:04.292Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 19,
+     "time": "2026-12-11T16:30:04.228Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 20,
+     "time": "2026-12-11T16:40:04.688Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 21,
+     "time": "2026-12-11T16:50:04.661Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 22,
+     "time": "2026-12-11T17:00:04.945Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 23,
+     "time": "2026-12-11T17:10:04.804Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 24,
+     "time": "2026-12-11T17:20:04.665Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 25,
+     "time": "2026-12-11T17:30:04.264Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 26,
+     "time": "2026-12-11T17:40:05.034Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 27,
+     "time": "2026-12-11T17:50:03.857Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 28,
+     "time": "2026-12-11T18:00:05.000Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 29,
+     "time": "2026-12-11T18:20:03.733Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 30,
+     "time": "2026-12-11T18:30:03.919Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 31,
+     "time": "2026-12-11T18:40:04.575Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 32,
+     "time": "2026-12-11T18:50:04.311Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 33,
+     "time": "2026-12-11T19:00:05.162Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 34,
+     "time": "2026-12-11T19:10:03.939Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 35,
+     "time": "2026-12-11T19:20:03.862Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 36,
+     "time": "2026-12-11T19:30:04.273Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 37,
+     "time": "2026-12-11T19:40:04.212Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 38,
+     "time": "2026-12-11T19:50:04.417Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 39,
+     "time": "2026-12-11T20:00:05.017Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 40,
+     "time": "2026-12-11T20:10:03.850Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 41,
+     "time": "2026-12-11T20:20:04.853Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 42,
+     "time": "2026-12-11T20:30:04.317Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 43,
+     "time": "2026-12-11T20:40:04.151Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 44,
+     "time": "2026-12-11T20:50:04.935Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 45,
+     "time": "2026-12-11T21:00:05.059Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 46,
+     "time": "2026-12-11T21:10:03.744Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 47,
+     "time": "2026-12-11T21:20:04.172Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 48,
+     "time": "2026-12-11T21:30:04.499Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 49,
+     "time": "2026-12-11T21:40:03.863Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 50,
+     "time": "2026-12-11T21:50:04.209Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 51,
+     "time": "2026-12-11T22:00:04.789Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 52,
+     "time": "2026-12-11T22:10:03.588Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 53,
+     "time": "2026-12-11T22:20:03.931Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 54,
+     "time": "2026-12-11T22:30:04.242Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 55,
+     "time": "2026-12-11T22:40:04.197Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 56,
+     "time": "2026-12-11T22:50:03.644Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 57,
+     "time": "2026-12-11T23:00:04.538Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 58,
+     "time": "2026-12-11T23:10:04.383Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 59,
+     "time": "2026-12-11T23:20:02.741Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 60,
+     "time": "2026-12-11T23:30:05.184Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 61,
+     "time": "2026-12-11T23:40:04.314Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 62,
+     "time": "2026-12-11T23:50:03.608Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 63,
+     "time": "2026-12-12T00:00:05.176Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 64,
+     "time": "2026-12-12T00:10:03.659Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 65,
+     "time": "2026-12-12T00:20:04.155Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 66,
+     "time": "2026-12-12T00:30:03.789Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 67,
+     "time": "2026-12-12T00:40:03.933Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 68,
+     "time": "2026-12-12T00:50:04.024Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 69,
+     "time": "2026-12-12T01:00:04.874Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 70,
+     "time": "2026-12-12T01:10:03.864Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 71,
+     "time": "2026-12-12T01:20:04.732Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 72,
+     "time": "2026-12-12T01:30:04.146Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 73,
+     "time": "2026-12-12T01:40:03.552Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 74,
+     "time": "2026-12-12T01:50:04.610Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 75,
+     "time": "2026-12-12T02:00:04.070Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 76,
+     "time": "2026-12-12T02:10:04.265Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 77,
+     "time": "2026-12-12T02:20:04.600Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 78,
+     "time": "2026-12-12T02:30:04.663Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 79,
+     "time": "2026-12-12T02:40:04.145Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 80,
+     "time": "2026-12-12T02:50:04.080Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 81,
+     "time": "2026-12-12T03:00:04.885Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 82,
+     "time": "2026-12-12T03:10:04.105Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 83,
+     "time": "2026-12-12T03:20:04.406Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 84,
+     "time": "2026-12-12T03:30:04.178Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 85,
+     "time": "2026-12-12T03:40:04.079Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 86,
+     "time": "2026-12-12T03:50:04.699Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 87,
+     "time": "2026-12-12T04:00:04.305Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 88,
+     "time": "2026-12-12T04:10:04.184Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 89,
+     "time": "2026-12-12T04:20:04.145Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 90,
+     "time": "2026-12-12T04:30:04.212Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 91,
+     "time": "2026-12-12T04:40:04.566Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 92,
+     "time": "2026-12-12T04:50:04.217Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 93,
+     "time": "2026-12-12T05:00:04.156Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 94,
+     "time": "2026-12-12T05:10:04.239Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 95,
+     "time": "2026-12-12T05:20:04.192Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 96,
+     "time": "2026-12-12T05:30:04.078Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 97,
+     "time": "2026-12-12T05:40:03.767Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 98,
+     "time": "2026-12-12T05:50:03.839Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 99,
+     "time": "2026-12-12T06:00:04.584Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 100,
+     "time": "2026-12-12T06:10:03.924Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 101,
+     "time": "2026-12-12T06:20:04.403Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 102,
+     "time": "2026-12-12T06:30:04.767Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 103,
+     "time": "2026-12-12T06:40:04.431Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 104,
+     "time": "2026-12-12T06:50:03.673Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 105,
+     "time": "2026-12-12T07:00:03.882Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 106,
+     "time": "2026-12-12T07:10:03.628Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 107,
+     "time": "2026-12-12T07:20:04.401Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 108,
+     "time": "2026-12-12T07:30:05.337Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 109,
+     "time": "2026-12-12T07:40:03.533Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 110,
+     "time": "2026-12-12T07:50:03.828Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 111,
+     "time": "2026-12-12T08:00:04.417Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 112,
+     "time": "2026-12-12T08:10:03.817Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 113,
+     "time": "2026-12-12T08:20:04.373Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 114,
+     "time": "2026-12-12T08:30:03.733Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 115,
+     "time": "2026-12-12T08:40:04.603Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 116,
+     "time": "2026-12-12T08:50:04.879Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 117,
+     "time": "2026-12-12T09:00:05.322Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 118,
+     "time": "2026-12-12T09:10:04.018Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 119,
+     "time": "2026-12-12T09:20:04.648Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 120,
+     "time": "2026-12-12T09:30:04.320Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 121,
+     "time": "2026-12-12T09:40:04.227Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 122,
+     "time": "2026-12-12T09:50:04.414Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 123,
+     "time": "2026-12-12T10:00:04.960Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 124,
+     "time": "2026-12-12T10:10:04.191Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 125,
+     "time": "2026-12-12T10:20:03.988Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 126,
+     "time": "2026-12-12T10:30:03.818Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 127,
+     "time": "2026-12-12T10:40:03.797Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 128,
+     "time": "2026-12-12T10:50:04.022Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 129,
+     "time": "2026-12-12T11:00:04.284Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 130,
+     "time": "2026-12-12T11:10:03.716Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 131,
+     "time": "2026-12-12T11:20:04.275Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 132,
+     "time": "2026-12-12T11:30:03.960Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 133,
+     "time": "2026-12-12T11:40:03.432Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 134,
+     "time": "2026-12-12T11:50:03.727Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 135,
+     "time": "2026-12-12T12:00:04.780Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 136,
+     "time": "2026-12-12T12:10:04.528Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 137,
+     "time": "2026-12-12T12:20:04.499Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 138,
+     "time": "2026-12-12T12:30:03.773Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 139,
+     "time": "2026-12-12T12:40:04.225Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 140,
+     "time": "2026-12-12T12:50:03.831Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 141,
+     "time": "2026-12-12T13:00:04.682Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 142,
+     "time": "2026-12-12T13:10:04.179Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 143,
+     "time": "2026-12-12T13:20:04.297Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 144,
+     "time": "2026-12-12T13:30:04.608Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 145,
+     "time": "2026-12-12T13:40:04.391Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 146,
+     "time": "2026-12-12T13:50:04.262Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 147,
+     "time": "2026-12-12T14:00:04.814Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 148,
+     "time": "2026-12-12T14:10:03.882Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 149,
+     "time": "2026-12-12T14:20:04.150Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 150,
+     "time": "2026-12-12T14:30:04.715Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 151,
+     "time": "2026-12-12T14:40:04.042Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 152,
+     "time": "2026-12-12T14:50:03.908Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 153,
+     "time": "2026-12-12T15:00:04.206Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 154,
+     "time": "2026-12-12T15:10:03.934Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 155,
+     "time": "2026-12-12T15:20:04.417Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 156,
+     "time": "2026-12-12T15:30:04.548Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 157,
+     "time": "2026-12-12T15:40:04.492Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 158,
+     "time": "2026-12-12T15:50:04.802Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 159,
+     "time": "2026-12-12T16:00:04.662Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 160,
+     "time": "2026-12-12T16:10:04.596Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 161,
+     "time": "2026-12-12T16:20:04.775Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 162,
+     "time": "2026-12-12T16:30:04.694Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 163,
+     "time": "2026-12-12T16:40:04.873Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 164,
+     "time": "2026-12-12T16:50:04.071Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 165,
+     "time": "2026-12-12T17:00:04.791Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 166,
+     "time": "2026-12-12T17:10:04.600Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 167,
+     "time": "2026-12-12T17:20:04.288Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 168,
+     "time": "2026-12-12T17:30:05.310Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 169,
+     "time": "2026-12-12T17:40:04.165Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 170,
+     "time": "2026-12-12T17:50:05.126Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 171,
+     "time": "2026-12-12T18:00:05.502Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 172,
+     "time": "2026-12-12T18:10:05.487Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 173,
+     "time": "2026-12-12T18:20:04.389Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 174,
+     "time": "2026-12-12T18:30:05.463Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 175,
+     "time": "2026-12-12T18:40:04.488Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 176,
+     "time": "2026-12-12T18:50:05.430Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 177,
+     "time": "2026-12-12T19:00:05.227Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 178,
+     "time": "2026-12-12T19:10:05.201Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 179,
+     "time": "2026-12-12T19:20:05.112Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 180,
+     "time": "2026-12-12T19:30:05.288Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 181,
+     "time": "2026-12-12T19:40:05.564Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 182,
+     "time": "2026-12-12T19:50:04.593Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 183,
+     "time": "2026-12-12T20:00:04.274Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 184,
+     "time": "2026-12-12T20:10:04.291Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 185,
+     "time": "2026-12-12T20:20:04.684Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 186,
+     "time": "2026-12-12T20:30:04.214Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 187,
+     "time": "2026-12-12T20:40:04.820Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 188,
+     "time": "2026-12-12T20:50:03.793Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 189,
+     "time": "2026-12-12T21:00:04.943Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 190,
+     "time": "2026-12-12T21:10:04.954Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 191,
+     "time": "2026-12-12T21:20:04.048Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 192,
+     "time": "2026-12-12T21:30:04.826Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 193,
+     "time": "2026-12-12T21:40:03.909Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 194,
+     "time": "2026-12-12T21:50:04.002Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 195,
+     "time": "2026-12-12T22:00:04.299Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 196,
+     "time": "2026-12-12T22:10:04.251Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 197,
+     "time": "2026-12-12T22:20:04.559Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 198,
+     "time": "2026-12-12T22:30:04.430Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 199,
+     "time": "2026-12-12T22:40:03.626Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 200,
+     "time": "2026-12-12T22:50:03.529Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 201,
+     "time": "2026-12-12T23:00:04.702Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 202,
+     "time": "2026-12-12T23:10:04.760Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 203,
+     "time": "2026-12-12T23:20:04.402Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 204,
+     "time": "2026-12-12T23:30:03.810Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 205,
+     "time": "2026-12-12T23:40:04.584Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 206,
+     "time": "2026-12-12T23:50:04.269Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 207,
+     "time": "2026-12-13T00:00:03.993Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 208,
+     "time": "2026-12-13T00:10:03.768Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 209,
+     "time": "2026-12-13T00:20:04.436Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 210,
+     "time": "2026-12-13T00:30:03.909Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 211,
+     "time": "2026-12-13T00:40:03.639Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 212,
+     "time": "2026-12-13T00:50:04.135Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 213,
+     "time": "2026-12-13T01:00:04.652Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 214,
+     "time": "2026-12-13T01:10:04.121Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 215,
+     "time": "2026-12-13T01:20:04.584Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 216,
+     "time": "2026-12-13T01:30:04.530Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 217,
+     "time": "2026-12-13T01:40:04.371Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 218,
+     "time": "2026-12-13T01:50:03.607Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 219,
+     "time": "2026-12-13T02:00:03.979Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 220,
+     "time": "2026-12-13T02:10:04.293Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 221,
+     "time": "2026-12-13T02:20:04.219Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 222,
+     "time": "2026-12-13T02:30:04.548Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 223,
+     "time": "2026-12-13T02:40:04.113Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 224,
+     "time": "2026-12-13T02:50:04.200Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 225,
+     "time": "2026-12-13T03:00:04.543Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 226,
+     "time": "2026-12-13T03:10:03.904Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 227,
+     "time": "2026-12-13T03:20:04.167Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 228,
+     "time": "2026-12-13T03:30:03.842Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 229,
+     "time": "2026-12-13T03:40:04.569Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 230,
+     "time": "2026-12-13T03:50:04.079Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 231,
+     "time": "2026-12-13T04:00:04.449Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 232,
+     "time": "2026-12-13T04:10:03.854Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 233,
+     "time": "2026-12-13T04:20:04.432Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 234,
+     "time": "2026-12-13T04:30:04.230Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 235,
+     "time": "2026-12-13T04:40:03.980Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 236,
+     "time": "2026-12-13T04:50:03.654Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 237,
+     "time": "2026-12-13T05:00:04.032Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 238,
+     "time": "2026-12-13T05:10:04.065Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 239,
+     "time": "2026-12-13T05:20:04.108Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 240,
+     "time": "2026-12-13T05:30:04.865Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 241,
+     "time": "2026-12-13T05:40:03.784Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 242,
+     "time": "2026-12-13T05:50:03.981Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 243,
+     "time": "2026-12-13T06:00:04.185Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 244,
+     "time": "2026-12-13T06:10:03.690Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 245,
+     "time": "2026-12-13T06:20:04.454Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 246,
+     "time": "2026-12-13T06:30:04.691Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 247,
+     "time": "2026-12-13T06:40:04.413Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 248,
+     "time": "2026-12-13T06:50:03.584Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 249,
+     "time": "2026-12-13T07:00:04.766Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 250,
+     "time": "2026-12-13T07:10:04.363Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 251,
+     "time": "2026-12-13T07:20:03.703Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 252,
+     "time": "2026-12-13T07:30:04.491Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 253,
+     "time": "2026-12-13T07:40:03.767Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 254,
+     "time": "2026-12-13T07:50:04.013Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 255,
+     "time": "2026-12-13T08:00:04.236Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 256,
+     "time": "2026-12-13T08:10:04.126Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 257,
+     "time": "2026-12-13T08:20:04.100Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 258,
+     "time": "2026-12-13T08:30:05.814Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 259,
+     "time": "2026-12-13T08:40:04.051Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 260,
+     "time": "2026-12-13T08:50:03.946Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 261,
+     "time": "2026-12-13T09:00:05.263Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 262,
+     "time": "2026-12-13T09:10:03.496Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 263,
+     "time": "2026-12-13T09:20:03.519Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 264,
+     "time": "2026-12-13T09:30:04.675Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 265,
+     "time": "2026-12-13T09:40:04.185Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 266,
+     "time": "2026-12-13T09:50:03.990Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 267,
+     "time": "2026-12-13T10:00:05.517Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 268,
+     "time": "2026-12-13T10:10:04.611Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 269,
+     "time": "2026-12-13T10:20:04.347Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 270,
+     "time": "2026-12-13T10:30:03.883Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 271,
+     "time": "2026-12-13T10:40:03.576Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 272,
+     "time": "2026-12-13T10:50:03.830Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 273,
+     "time": "2026-12-13T11:00:06.151Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 274,
+     "time": "2026-12-13T11:10:04.331Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 275,
+     "time": "2026-12-13T11:20:04.635Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 276,
+     "time": "2026-12-13T11:30:03.899Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 277,
+     "time": "2026-12-13T11:40:04.196Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 278,
+     "time": "2026-12-13T11:50:04.195Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 279,
+     "time": "2026-12-13T12:00:04.494Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 280,
+     "time": "2026-12-13T12:10:03.943Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 281,
+     "time": "2026-12-13T12:20:04.368Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 282,
+     "time": "2026-12-13T12:30:04.872Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 283,
+     "time": "2026-12-13T12:40:03.926Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 284,
+     "time": "2026-12-13T12:50:03.904Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 285,
+     "time": "2026-12-13T13:00:05.129Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 286,
+     "time": "2026-12-13T13:10:03.722Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 287,
+     "time": "2026-12-13T13:20:05.161Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 288,
+     "time": "2026-12-13T13:30:04.351Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 289,
+     "time": "2026-12-13T13:40:04.222Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 290,
+     "time": "2026-12-13T13:50:04.492Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 291,
+     "time": "2026-12-13T14:00:04.671Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 292,
+     "time": "2026-12-13T14:10:05.496Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 293,
+     "time": "2026-12-13T14:20:03.993Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 294,
+     "time": "2026-12-13T14:30:05.775Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 295,
+     "time": "2026-12-13T14:40:04.144Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 296,
+     "time": "2026-12-13T14:50:04.292Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 297,
+     "time": "2026-12-13T15:00:04.236Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 298,
+     "time": "2026-12-13T15:10:03.764Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 299,
+     "time": "2026-12-13T15:20:04.071Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 300,
+     "time": "2026-12-13T15:30:04.456Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 301,
+     "time": "2026-12-13T15:40:04.332Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 302,
+     "time": "2026-12-13T15:50:04.553Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 303,
+     "time": "2026-12-13T16:00:04.931Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 304,
+     "time": "2026-12-13T16:10:03.724Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 305,
+     "time": "2026-12-13T16:20:04.550Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 306,
+     "time": "2026-12-13T16:30:03.826Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 307,
+     "time": "2026-12-13T16:40:04.363Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 308,
+     "time": "2026-12-13T16:50:03.558Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 309,
+     "time": "2026-12-13T17:00:04.524Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 310,
+     "time": "2026-12-13T17:10:04.136Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 311,
+     "time": "2026-12-13T17:20:04.242Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 312,
+     "time": "2026-12-13T17:30:05.928Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 313,
+     "time": "2026-12-13T17:40:04.602Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 314,
+     "time": "2026-12-13T17:50:04.095Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 315,
+     "time": "2026-12-13T18:00:05.250Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 316,
+     "time": "2026-12-13T18:10:04.263Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 317,
+     "time": "2026-12-13T18:20:04.294Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 318,
+     "time": "2026-12-13T18:30:03.748Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 319,
+     "time": "2026-12-13T18:40:04.669Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 320,
+     "time": "2026-12-13T18:50:04.552Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 321,
+     "time": "2026-12-13T19:00:04.745Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 322,
+     "time": "2026-12-13T19:10:04.895Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 323,
+     "time": "2026-12-13T19:20:04.096Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 324,
+     "time": "2026-12-13T19:30:04.903Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 325,
+     "time": "2026-12-13T19:40:04.039Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 326,
+     "time": "2026-12-13T19:50:03.715Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 327,
+     "time": "2026-12-13T20:00:04.371Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 328,
+     "time": "2026-12-13T20:10:04.238Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 329,
+     "time": "2026-12-13T20:20:04.442Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 330,
+     "time": "2026-12-13T20:30:04.774Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 331,
+     "time": "2026-12-13T20:40:03.728Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 332,
+     "time": "2026-12-13T20:50:04.030Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 333,
+     "time": "2026-12-13T21:00:04.609Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 334,
+     "time": "2026-12-13T21:10:04.319Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 335,
+     "time": "2026-12-13T21:20:04.489Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 336,
+     "time": "2026-12-13T21:30:03.901Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 337,
+     "time": "2026-12-13T21:40:04.325Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 338,
+     "time": "2026-12-13T21:50:04.109Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 339,
+     "time": "2026-12-13T22:00:04.037Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 340,
+     "time": "2026-12-13T22:10:04.244Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 341,
+     "time": "2026-12-13T22:20:03.809Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 342,
+     "time": "2026-12-13T22:30:04.225Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 343,
+     "time": "2026-12-13T22:40:04.356Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 344,
+     "time": "2026-12-13T22:50:03.911Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 345,
+     "time": "2026-12-13T23:00:04.593Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 346,
+     "time": "2026-12-13T23:10:04.354Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 347,
+     "time": "2026-12-13T23:20:04.278Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 348,
+     "time": "2026-12-13T23:30:04.408Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 349,
+     "time": "2026-12-13T23:40:03.940Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 350,
+     "time": "2026-12-13T23:50:03.851Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 351,
+     "time": "2026-12-14T00:00:04.420Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 352,
+     "time": "2026-12-14T00:10:04.505Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 353,
+     "time": "2026-12-14T00:20:04.569Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 354,
+     "time": "2026-12-14T00:30:04.565Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 355,
+     "time": "2026-12-14T00:40:04.014Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 356,
+     "time": "2026-12-14T00:50:04.396Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 357,
+     "time": "2026-12-14T01:00:04.209Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 358,
+     "time": "2026-12-14T01:10:04.000Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 359,
+     "time": "2026-12-14T01:20:04.450Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 360,
+     "time": "2026-12-14T01:30:04.568Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 361,
+     "time": "2026-12-14T01:40:04.222Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 362,
+     "time": "2026-12-14T01:50:03.561Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 363,
+     "time": "2026-12-14T02:00:04.755Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 364,
+     "time": "2026-12-14T02:10:04.951Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 365,
+     "time": "2026-12-14T02:20:04.045Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 366,
+     "time": "2026-12-14T02:30:04.128Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 367,
+     "time": "2026-12-14T02:40:03.635Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 368,
+     "time": "2026-12-14T02:50:04.371Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 369,
+     "time": "2026-12-14T03:00:04.005Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 370,
+     "time": "2026-12-14T03:10:04.075Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 371,
+     "time": "2026-12-14T03:20:04.272Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 372,
+     "time": "2026-12-14T03:30:04.290Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 373,
+     "time": "2026-12-14T03:40:04.404Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 374,
+     "time": "2026-12-14T03:50:04.171Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 375,
+     "time": "2026-12-14T04:00:03.928Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 376,
+     "time": "2026-12-14T04:10:04.365Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 377,
+     "time": "2026-12-14T04:20:04.647Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 378,
+     "time": "2026-12-14T04:30:04.016Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 379,
+     "time": "2026-12-14T04:40:03.912Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 380,
+     "time": "2026-12-14T04:50:04.378Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 381,
+     "time": "2026-12-14T05:00:04.799Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 382,
+     "time": "2026-12-14T05:10:04.422Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 383,
+     "time": "2026-12-14T05:20:03.761Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 384,
+     "time": "2026-12-14T05:30:03.957Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 385,
+     "time": "2026-12-14T05:40:04.545Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 386,
+     "time": "2026-12-14T05:50:03.885Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 387,
+     "time": "2026-12-14T06:00:04.578Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 388,
+     "time": "2026-12-14T06:10:04.238Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 389,
+     "time": "2026-12-14T06:20:04.390Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 390,
+     "time": "2026-12-14T06:30:04.547Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 391,
+     "time": "2026-12-14T06:40:04.273Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 392,
+     "time": "2026-12-14T06:50:04.593Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 393,
+     "time": "2026-12-14T07:00:05.367Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 394,
+     "time": "2026-12-14T07:10:03.546Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 395,
+     "time": "2026-12-14T07:20:03.924Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 396,
+     "time": "2026-12-14T07:30:04.144Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 397,
+     "time": "2026-12-14T07:40:03.836Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 398,
+     "time": "2026-12-14T07:50:03.924Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 399,
+     "time": "2026-12-14T08:00:04.172Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 400,
+     "time": "2026-12-14T08:10:03.696Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 401,
+     "time": "2026-12-14T08:20:03.691Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 402,
+     "time": "2026-12-14T08:30:04.546Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 403,
+     "time": "2026-12-14T08:40:04.429Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 404,
+     "time": "2026-12-14T08:50:04.040Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 405,
+     "time": "2026-12-14T09:00:04.584Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 406,
+     "time": "2026-12-14T09:10:04.428Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 407,
+     "time": "2026-12-14T09:20:03.937Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 408,
+     "time": "2026-12-14T09:30:04.683Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 409,
+     "time": "2026-12-14T09:40:03.931Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 410,
+     "time": "2026-12-14T09:50:04.408Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 411,
+     "time": "2026-12-14T10:00:10.582Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 412,
+     "time": "2026-12-14T10:10:04.459Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 413,
+     "time": "2026-12-14T10:20:03.994Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 414,
+     "time": "2026-12-14T10:30:04.331Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 415,
+     "time": "2026-12-14T10:40:04.078Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 416,
+     "time": "2026-12-14T10:50:03.662Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 417,
+     "time": "2026-12-14T11:00:04.543Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 418,
+     "time": "2026-12-14T11:10:04.161Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 419,
+     "time": "2026-12-14T11:20:03.578Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 420,
+     "time": "2026-12-14T11:30:04.621Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 421,
+     "time": "2026-12-14T11:40:04.312Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 422,
+     "time": "2026-12-14T11:50:04.405Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 423,
+     "time": "2026-12-14T12:00:05.034Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 424,
+     "time": "2026-12-14T12:10:03.999Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 425,
+     "time": "2026-12-14T12:20:04.404Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 426,
+     "time": "2026-12-14T12:30:04.291Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 427,
+     "time": "2026-12-14T12:40:03.850Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 428,
+     "time": "2026-12-14T12:50:04.082Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 429,
+     "time": "2026-12-14T13:00:04.293Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 430,
+     "time": "2026-12-14T13:10:04.401Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 431,
+     "time": "2026-12-14T13:20:03.691Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 432,
+     "time": "2026-12-14T13:30:03.957Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 433,
+     "time": "2026-12-14T13:40:04.342Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 434,
+     "time": "2026-12-14T13:50:03.822Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 435,
+     "time": "2026-12-14T14:00:04.288Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 436,
+     "time": "2026-12-14T14:10:04.059Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 437,
+     "time": "2026-12-14T14:20:03.842Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 438,
+     "time": "2026-12-14T14:30:04.478Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 439,
+     "time": "2026-12-14T14:40:04.129Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 440,
+     "time": "2026-12-14T14:50:03.785Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 441,
+     "time": "2026-12-14T15:00:03.763Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 442,
+     "time": "2026-12-14T15:10:03.970Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 443,
+     "time": "2026-12-14T15:20:04.113Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 444,
+     "time": "2026-12-14T15:30:04.803Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 445,
+     "time": "2026-12-14T15:40:04.116Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 446,
+     "time": "2026-12-14T15:50:04.750Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 447,
+     "time": "2026-12-14T16:00:04.608Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 448,
+     "time": "2026-12-14T16:10:04.384Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 449,
+     "time": "2026-12-14T16:20:04.478Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 450,
+     "time": "2026-12-14T16:30:04.609Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 451,
+     "time": "2026-12-14T16:40:04.231Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 452,
+     "time": "2026-12-14T16:50:03.838Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 453,
+     "time": "2026-12-14T17:00:04.936Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 454,
+     "time": "2026-12-14T17:10:04.687Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 455,
+     "time": "2026-12-14T17:20:04.682Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 456,
+     "time": "2026-12-14T17:30:04.082Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 457,
+     "time": "2026-12-14T17:40:03.792Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 458,
+     "time": "2026-12-14T17:50:04.267Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 459,
+     "time": "2026-12-14T18:00:05.054Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 460,
+     "time": "2026-12-14T18:10:04.513Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 461,
+     "time": "2026-12-14T18:20:03.935Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 462,
+     "time": "2026-12-14T18:30:04.411Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 463,
+     "time": "2026-12-14T18:40:04.398Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 464,
+     "time": "2026-12-14T18:50:04.441Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 465,
+     "time": "2026-12-14T19:00:04.664Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 466,
+     "time": "2026-12-14T19:10:04.026Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 467,
+     "time": "2026-12-14T19:20:03.768Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 468,
+     "time": "2026-12-14T19:30:04.290Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 469,
+     "time": "2026-12-14T19:40:03.929Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 470,
+     "time": "2026-12-14T19:50:04.371Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 471,
+     "time": "2026-12-14T20:00:04.848Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 472,
+     "time": "2026-12-14T20:10:03.611Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 473,
+     "time": "2026-12-14T20:20:04.677Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 474,
+     "time": "2026-12-14T20:30:03.957Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 475,
+     "time": "2026-12-14T20:40:03.564Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 476,
+     "time": "2026-12-14T20:50:04.310Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 477,
+     "time": "2026-12-14T21:00:04.839Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 478,
+     "time": "2026-12-14T21:10:04.053Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 479,
+     "time": "2026-12-14T21:20:03.924Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 480,
+     "time": "2026-12-14T21:30:04.418Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 481,
+     "time": "2026-12-14T21:40:04.253Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 482,
+     "time": "2026-12-14T21:50:03.781Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 483,
+     "time": "2026-12-14T22:00:04.416Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 484,
+     "time": "2026-12-14T22:10:04.100Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 485,
+     "time": "2026-12-14T22:20:04.634Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 486,
+     "time": "2026-12-14T22:30:04.863Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 487,
+     "time": "2026-12-14T22:40:03.984Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 488,
+     "time": "2026-12-14T22:50:04.460Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 489,
+     "time": "2026-12-14T23:00:04.436Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 490,
+     "time": "2026-12-14T23:10:03.694Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 491,
+     "time": "2026-12-14T23:20:04.249Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 492,
+     "time": "2026-12-14T23:30:04.670Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 493,
+     "time": "2026-12-14T23:40:04.697Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 494,
+     "time": "2026-12-14T23:50:03.540Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 495,
+     "time": "2026-12-15T00:00:04.516Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 496,
+     "time": "2026-12-15T00:10:04.658Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 497,
+     "time": "2026-12-15T00:20:04.497Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 498,
+     "time": "2026-12-15T00:30:04.710Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 499,
+     "time": "2026-12-15T00:40:04.291Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 500,
+     "time": "2026-12-15T00:50:04.153Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 501,
+     "time": "2026-12-15T01:00:04.653Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 502,
+     "time": "2026-12-15T01:10:04.256Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 503,
+     "time": "2026-12-15T01:20:04.785Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 504,
+     "time": "2026-12-15T01:30:04.989Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 505,
+     "time": "2026-12-15T01:40:03.693Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 506,
+     "time": "2026-12-15T01:50:03.738Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 507,
+     "time": "2026-12-15T02:00:05.257Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 508,
+     "time": "2026-12-15T02:10:04.333Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 509,
+     "time": "2026-12-15T02:20:04.036Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 510,
+     "time": "2026-12-15T02:30:04.017Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 511,
+     "time": "2026-12-15T02:40:04.534Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 512,
+     "time": "2026-12-15T02:50:04.179Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 513,
+     "time": "2026-12-15T03:00:05.249Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 514,
+     "time": "2026-12-15T03:10:04.425Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 515,
+     "time": "2026-12-15T03:20:03.941Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 516,
+     "time": "2026-12-15T03:30:04.801Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 517,
+     "time": "2026-12-15T03:40:03.734Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 518,
+     "time": "2026-12-15T03:50:04.198Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 519,
+     "time": "2026-12-15T04:00:04.758Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 520,
+     "time": "2026-12-15T04:10:04.519Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 521,
+     "time": "2026-12-15T04:20:04.445Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 522,
+     "time": "2026-12-15T04:30:04.642Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 523,
+     "time": "2026-12-15T04:40:04.291Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 524,
+     "time": "2026-12-15T04:50:04.356Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 525,
+     "time": "2026-12-15T05:00:04.575Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 526,
+     "time": "2026-12-15T05:10:04.377Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 527,
+     "time": "2026-12-15T05:20:04.180Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 528,
+     "time": "2026-12-15T05:30:04.639Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 529,
+     "time": "2026-12-15T05:40:03.847Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 530,
+     "time": "2026-12-15T05:50:03.714Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 531,
+     "time": "2026-12-15T06:00:04.682Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 532,
+     "time": "2026-12-15T06:10:03.874Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 533,
+     "time": "2026-12-15T06:20:04.210Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 534,
+     "time": "2026-12-15T06:30:04.378Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 535,
+     "time": "2026-12-15T06:40:04.108Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 536,
+     "time": "2026-12-15T06:50:04.031Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 537,
+     "time": "2026-12-15T07:00:04.029Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 538,
+     "time": "2026-12-15T07:10:03.739Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 539,
+     "time": "2026-12-15T07:20:03.884Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 540,
+     "time": "2026-12-15T07:30:04.422Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 541,
+     "time": "2026-12-15T07:40:03.655Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 542,
+     "time": "2026-12-15T07:50:04.210Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 543,
+     "time": "2026-12-15T08:00:05.017Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 544,
+     "time": "2026-12-15T08:10:03.558Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 545,
+     "time": "2026-12-15T08:20:04.174Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 546,
+     "time": "2026-12-15T08:30:04.674Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 547,
+     "time": "2026-12-15T08:40:04.385Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 548,
+     "time": "2026-12-15T08:50:04.234Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 549,
+     "time": "2026-12-15T09:00:05.048Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 550,
+     "time": "2026-12-15T09:10:03.899Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 551,
+     "time": "2026-12-15T09:20:03.778Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 552,
+     "time": "2026-12-15T09:30:04.345Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 553,
+     "time": "2026-12-15T09:40:04.655Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 554,
+     "time": "2026-12-15T09:50:04.177Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 555,
+     "time": "2026-12-15T10:00:04.403Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 556,
+     "time": "2026-12-15T10:10:04.192Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 557,
+     "time": "2026-12-15T10:20:03.671Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 558,
+     "time": "2026-12-15T10:30:04.394Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 559,
+     "time": "2026-12-15T10:40:03.872Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 560,
+     "time": "2026-12-15T10:50:04.442Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 561,
+     "time": "2026-12-15T11:00:04.758Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 562,
+     "time": "2026-12-15T11:10:04.116Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 563,
+     "time": "2026-12-15T11:20:03.562Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 564,
+     "time": "2026-12-15T11:30:03.970Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 565,
+     "time": "2026-12-15T11:40:03.898Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 566,
+     "time": "2026-12-15T11:50:03.581Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 567,
+     "time": "2026-12-15T12:00:04.761Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 568,
+     "time": "2026-12-15T12:10:03.674Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 569,
+     "time": "2026-12-15T12:20:04.313Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 570,
+     "time": "2026-12-15T12:30:04.622Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 571,
+     "time": "2026-12-15T12:40:03.978Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 572,
+     "time": "2026-12-15T12:50:03.868Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 573,
+     "time": "2026-12-15T13:00:04.250Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 574,
+     "time": "2026-12-15T13:10:04.401Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 575,
+     "time": "2026-12-15T13:11:08.278Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 576,
+     "time": "2026-12-15T13:13:13.356Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 577,
+     "time": "2026-12-15T13:13:15.386Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 578,
+     "time": "2026-12-15T13:20:04.384Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 579,
+     "time": "2026-12-15T13:22:10.033Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 580,
+     "time": "2026-12-15T13:30:04.986Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 581,
+     "time": "2026-12-15T13:40:03.564Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 582,
+     "time": "2026-12-15T13:50:03.787Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 583,
+     "time": "2026-12-15T14:00:05.076Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 584,
+     "time": "2026-12-15T14:10:04.046Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 585,
+     "time": "2026-12-15T14:20:04.817Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 586,
+     "time": "2026-12-15T14:30:04.481Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 587,
+     "time": "2026-12-15T14:40:03.615Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 588,
+     "time": "2026-12-15T14:50:04.101Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 589,
+     "time": "2026-12-15T15:00:04.176Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 590,
+     "time": "2026-12-15T15:10:04.074Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 591,
+     "time": "2026-12-15T15:20:03.876Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 592,
+     "time": "2026-12-15T15:30:04.764Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 593,
+     "time": "2026-12-15T15:40:04.508Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 594,
+     "time": "2026-12-15T15:50:04.588Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 595,
+     "time": "2026-12-15T16:00:05.069Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 596,
+     "time": "2026-12-15T16:10:04.508Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 597,
+     "time": "2026-12-15T16:20:04.655Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 598,
+     "time": "2026-12-15T16:30:04.255Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 599,
+     "time": "2026-12-15T16:40:04.291Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 600,
+     "time": "2026-12-15T16:50:04.022Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 601,
+     "time": "2026-12-15T17:00:05.428Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 602,
+     "time": "2026-12-15T17:10:04.183Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 603,
+     "time": "2026-12-15T17:20:04.223Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 604,
+     "time": "2026-12-15T17:30:04.913Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 605,
+     "time": "2026-12-15T17:40:04.374Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 606,
+     "time": "2026-12-15T17:50:04.181Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 607,
+     "time": "2026-12-15T18:00:04.487Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 608,
+     "time": "2026-12-15T18:10:04.060Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 609,
+     "time": "2026-12-15T18:20:04.181Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 610,
+     "time": "2026-12-15T18:30:04.597Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 611,
+     "time": "2026-12-15T18:40:04.334Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 612,
+     "time": "2026-12-15T18:50:04.159Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 613,
+     "time": "2026-12-15T19:00:05.006Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 614,
+     "time": "2026-12-15T19:10:04.502Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 615,
+     "time": "2026-12-15T19:20:04.394Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 616,
+     "time": "2026-12-15T19:30:04.587Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 617,
+     "time": "2026-12-15T19:40:03.714Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 618,
+     "time": "2026-12-15T19:50:04.435Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 619,
+     "time": "2026-12-15T20:00:04.770Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 620,
+     "time": "2026-12-15T20:10:03.714Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 621,
+     "time": "2026-12-15T20:20:04.401Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 622,
+     "time": "2026-12-15T20:30:04.835Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 623,
+     "time": "2026-12-15T20:40:04.253Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 624,
+     "time": "2026-12-15T20:50:04.327Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 625,
+     "time": "2026-12-15T21:00:04.849Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 626,
+     "time": "2026-12-15T21:10:04.524Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 627,
+     "time": "2026-12-15T21:20:04.465Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 628,
+     "time": "2026-12-15T21:30:04.556Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 629,
+     "time": "2026-12-15T21:40:04.496Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 630,
+     "time": "2026-12-15T21:50:04.504Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 631,
+     "time": "2026-12-15T22:00:04.370Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 632,
+     "time": "2026-12-15T22:10:04.216Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 633,
+     "time": "2026-12-15T22:20:04.470Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 634,
+     "time": "2026-12-15T22:30:04.567Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 635,
+     "time": "2026-12-15T22:40:04.195Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 636,
+     "time": "2026-12-15T22:50:03.798Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 637,
+     "time": "2026-12-15T23:00:04.328Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 638,
+     "time": "2026-12-15T23:10:04.704Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 639,
+     "time": "2026-12-15T23:20:03.831Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 640,
+     "time": "2026-12-15T23:30:04.684Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 641,
+     "time": "2026-12-15T23:40:07.156Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 642,
+     "time": "2026-12-15T23:50:03.500Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 643,
+     "time": "2026-12-16T00:00:04.307Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 644,
+     "time": "2026-12-16T00:10:04.766Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 645,
+     "time": "2026-12-16T00:20:03.917Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 646,
+     "time": "2026-12-16T00:30:04.326Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 647,
+     "time": "2026-12-16T00:40:03.789Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 648,
+     "time": "2026-12-16T00:50:04.781Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 649,
+     "time": "2026-12-16T01:00:04.272Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 650,
+     "time": "2026-12-16T01:10:04.669Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 651,
+     "time": "2026-12-16T01:20:04.327Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 652,
+     "time": "2026-12-16T01:30:04.223Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 653,
+     "time": "2026-12-16T01:40:03.865Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 654,
+     "time": "2026-12-16T01:50:04.499Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 655,
+     "time": "2026-12-16T02:00:05.267Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 656,
+     "time": "2026-12-16T02:10:04.557Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 657,
+     "time": "2026-12-16T02:20:04.186Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 658,
+     "time": "2026-12-16T02:30:05.069Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 659,
+     "time": "2026-12-16T02:40:04.554Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 660,
+     "time": "2026-12-16T02:50:03.887Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 661,
+     "time": "2026-12-16T03:00:04.714Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 662,
+     "time": "2026-12-16T03:10:04.430Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 663,
+     "time": "2026-12-16T03:20:04.619Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 664,
+     "time": "2026-12-16T03:30:04.587Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 665,
+     "time": "2026-12-16T03:40:04.465Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 666,
+     "time": "2026-12-16T03:50:04.445Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 667,
+     "time": "2026-12-16T04:00:04.524Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 668,
+     "time": "2026-12-16T04:10:03.940Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 669,
+     "time": "2026-12-16T04:20:12.763Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 670,
+     "time": "2026-12-16T04:30:04.476Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 671,
+     "time": "2026-12-16T04:40:04.525Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 672,
+     "time": "2026-12-16T04:50:03.786Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 673,
+     "time": "2026-12-16T05:00:04.672Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 674,
+     "time": "2026-12-16T05:10:04.558Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 675,
+     "time": "2026-12-16T05:20:04.466Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 676,
+     "time": "2026-12-16T05:30:04.955Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 677,
+     "time": "2026-12-16T05:40:04.425Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 678,
+     "time": "2026-12-16T05:50:04.062Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 679,
+     "time": "2026-12-16T06:00:04.181Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 680,
+     "time": "2026-12-16T06:10:03.539Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 681,
+     "time": "2026-12-16T06:20:04.536Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 682,
+     "time": "2026-12-16T06:30:04.489Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 683,
+     "time": "2026-12-16T06:40:04.341Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 684,
+     "time": "2026-12-16T06:50:04.300Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 685,
+     "time": "2026-12-16T07:00:04.440Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 686,
+     "time": "2026-12-16T07:10:03.987Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 687,
+     "time": "2026-12-16T07:20:05.066Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 688,
+     "time": "2026-12-16T07:30:04.780Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 689,
+     "time": "2026-12-16T07:40:04.210Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 690,
+     "time": "2026-12-16T07:50:04.415Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 691,
+     "time": "2026-12-16T08:00:05.435Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 692,
+     "time": "2026-12-16T08:10:04.031Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 693,
+     "time": "2026-12-16T08:20:04.189Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 694,
+     "time": "2026-12-16T08:30:04.748Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 695,
+     "time": "2026-12-16T08:40:03.909Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 696,
+     "time": "2026-12-16T08:50:04.825Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 697,
+     "time": "2026-12-16T09:00:06.613Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 698,
+     "time": "2026-12-16T09:10:04.056Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 699,
+     "time": "2026-12-16T09:20:05.996Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 700,
+     "time": "2026-12-16T09:30:04.841Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 701,
+     "time": "2026-12-16T09:40:04.160Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 702,
+     "time": "2026-12-16T09:50:04.350Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 703,
+     "time": "2026-12-16T10:00:04.595Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 704,
+     "time": "2026-12-16T10:10:03.929Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 705,
+     "time": "2026-12-16T10:20:03.800Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 706,
+     "time": "2026-12-16T10:30:04.860Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 707,
+     "time": "2026-12-16T10:40:04.582Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 708,
+     "time": "2026-12-16T10:50:04.897Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 709,
+     "time": "2026-12-16T11:00:04.407Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 710,
+     "time": "2026-12-16T11:10:04.100Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 711,
+     "time": "2026-12-16T11:20:04.167Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 712,
+     "time": "2026-12-16T11:30:05.003Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 713,
+     "time": "2026-12-16T11:40:04.514Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 714,
+     "time": "2026-12-16T11:50:04.587Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 715,
+     "time": "2026-12-16T12:00:04.260Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 716,
+     "time": "2026-12-16T12:10:04.543Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 717,
+     "time": "2026-12-16T12:20:04.643Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 718,
+     "time": "2026-12-16T12:30:03.823Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 719,
+     "time": "2026-12-16T12:40:03.866Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 720,
+     "time": "2026-12-16T12:50:05.704Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 721,
+     "time": "2026-12-16T13:00:04.928Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 722,
+     "time": "2026-12-16T13:10:03.950Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 723,
+     "time": "2026-12-16T13:20:04.613Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 724,
+     "time": "2026-12-16T13:30:04.505Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 725,
+     "time": "2026-12-16T13:40:05.970Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 726,
+     "time": "2026-12-16T13:50:04.591Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 727,
+     "time": "2026-12-16T14:00:04.313Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 728,
+     "time": "2026-12-16T14:10:03.828Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 729,
+     "time": "2026-12-16T14:20:04.575Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 730,
+     "time": "2026-12-16T14:30:04.747Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 731,
+     "time": "2026-12-16T14:40:04.296Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 732,
+     "time": "2026-12-16T14:50:04.672Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 733,
+     "time": "2026-12-16T15:00:04.986Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 734,
+     "time": "2026-12-16T15:10:03.948Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 735,
+     "time": "2026-12-16T15:20:05.324Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 736,
+     "time": "2026-12-16T15:30:04.307Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 737,
+     "time": "2026-12-16T15:40:04.144Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 738,
+     "time": "2026-12-16T15:50:04.373Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 739,
+     "time": "2026-12-16T16:00:05.341Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 740,
+     "time": "2026-12-16T16:10:04.574Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 741,
+     "time": "2026-12-16T16:20:04.189Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 742,
+     "time": "2026-12-16T16:30:04.317Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 743,
+     "time": "2026-12-16T16:40:03.665Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 744,
+     "time": "2026-12-16T16:50:04.366Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 745,
+     "time": "2026-12-16T17:00:04.818Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 746,
+     "time": "2026-12-16T17:10:04.472Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 747,
+     "time": "2026-12-16T17:20:04.576Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 748,
+     "time": "2026-12-16T17:30:04.270Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 749,
+     "time": "2026-12-16T17:40:04.958Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 750,
+     "time": "2026-12-16T17:50:04.872Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 751,
+     "time": "2026-12-16T18:00:04.581Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 752,
+     "time": "2026-12-16T18:10:04.500Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 753,
+     "time": "2026-12-16T18:20:04.279Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 754,
+     "time": "2026-12-16T18:30:04.699Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 755,
+     "time": "2026-12-16T18:40:03.966Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 756,
+     "time": "2026-12-16T18:50:04.656Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 757,
+     "time": "2026-12-16T19:00:05.239Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 758,
+     "time": "2026-12-16T19:10:04.430Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 759,
+     "time": "2026-12-16T19:20:04.588Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 760,
+     "time": "2026-12-16T19:30:04.265Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 761,
+     "time": "2026-12-16T19:40:04.035Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 762,
+     "time": "2026-12-16T19:50:04.926Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 763,
+     "time": "2026-12-16T20:00:05.274Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 764,
+     "time": "2026-12-16T20:10:07.078Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 765,
+     "time": "2026-12-16T20:20:04.230Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 766,
+     "time": "2026-12-16T20:30:04.828Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 767,
+     "time": "2026-12-16T20:40:03.865Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 768,
+     "time": "2026-12-16T20:50:03.991Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 769,
+     "time": "2026-12-16T21:00:04.821Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 770,
+     "time": "2026-12-16T21:10:04.665Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 771,
+     "time": "2026-12-16T21:20:04.116Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 772,
+     "time": "2026-12-16T21:30:05.476Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 773,
+     "time": "2026-12-16T21:40:04.121Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 774,
+     "time": "2026-12-16T21:50:04.349Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 775,
+     "time": "2026-12-16T22:00:04.863Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 776,
+     "time": "2026-12-16T22:10:04.051Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 777,
+     "time": "2026-12-16T22:20:04.521Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 778,
+     "time": "2026-12-16T22:30:03.763Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 779,
+     "time": "2026-12-16T22:40:03.973Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 780,
+     "time": "2026-12-16T22:50:04.388Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 781,
+     "time": "2026-12-16T23:00:04.007Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 782,
+     "time": "2026-12-16T23:10:04.307Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 783,
+     "time": "2026-12-16T23:20:04.478Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 784,
+     "time": "2026-12-16T23:30:04.838Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 785,
+     "time": "2026-12-16T23:40:04.183Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 786,
+     "time": "2026-12-16T23:50:04.126Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 787,
+     "time": "2026-12-17T00:00:04.881Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 788,
+     "time": "2026-12-17T00:10:04.729Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 789,
+     "time": "2026-12-17T00:20:04.946Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 790,
+     "time": "2026-12-17T00:30:04.583Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 791,
+     "time": "2026-12-17T00:40:03.856Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 792,
+     "time": "2026-12-17T00:50:04.611Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 793,
+     "time": "2026-12-17T01:00:04.812Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 794,
+     "time": "2026-12-17T01:10:04.739Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 795,
+     "time": "2026-12-17T01:20:05.025Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 796,
+     "time": "2026-12-17T01:30:03.843Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 797,
+     "time": "2026-12-17T01:40:04.062Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 798,
+     "time": "2026-12-17T01:50:05.220Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 799,
+     "time": "2026-12-17T02:00:04.537Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 800,
+     "time": "2026-12-17T02:10:03.933Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 801,
+     "time": "2026-12-17T02:20:04.840Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 802,
+     "time": "2026-12-17T02:30:04.155Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 803,
+     "time": "2026-12-17T02:40:04.270Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 804,
+     "time": "2026-12-17T02:50:04.417Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 805,
+     "time": "2026-12-17T03:00:04.206Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 806,
+     "time": "2026-12-17T03:10:03.701Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 807,
+     "time": "2026-12-17T03:20:04.161Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 808,
+     "time": "2026-12-17T03:30:04.482Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 809,
+     "time": "2026-12-17T03:40:04.079Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 810,
+     "time": "2026-12-17T03:50:05.085Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 811,
+     "time": "2026-12-17T04:00:04.301Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 812,
+     "time": "2026-12-17T04:10:03.868Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 813,
+     "time": "2026-12-17T04:20:04.573Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 814,
+     "time": "2026-12-17T04:30:05.118Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 815,
+     "time": "2026-12-17T04:40:04.205Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 816,
+     "time": "2026-12-17T04:50:04.091Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 817,
+     "time": "2026-12-17T05:00:04.446Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 818,
+     "time": "2026-12-17T05:10:04.093Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 819,
+     "time": "2026-12-17T05:20:04.621Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 820,
+     "time": "2026-12-17T05:30:03.994Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 821,
+     "time": "2026-12-17T05:40:03.806Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 822,
+     "time": "2026-12-17T05:50:04.121Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 823,
+     "time": "2026-12-17T06:00:03.848Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 824,
+     "time": "2026-12-17T06:10:03.934Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 825,
+     "time": "2026-12-17T06:20:04.099Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 826,
+     "time": "2026-12-17T06:30:04.087Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 827,
+     "time": "2026-12-17T06:40:04.000Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 828,
+     "time": "2026-12-17T06:50:03.965Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 829,
+     "time": "2026-12-17T07:00:04.617Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 830,
+     "time": "2026-12-17T07:10:04.069Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 831,
+     "time": "2026-12-17T07:20:04.347Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 832,
+     "time": "2026-12-17T07:30:04.415Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 833,
+     "time": "2026-12-17T07:40:04.326Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 834,
+     "time": "2026-12-17T07:50:04.010Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 835,
+     "time": "2026-12-17T08:00:04.684Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 836,
+     "time": "2026-12-17T08:10:03.979Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 837,
+     "time": "2026-12-17T08:20:04.647Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 838,
+     "time": "2026-12-17T08:30:04.905Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 839,
+     "time": "2026-12-17T08:40:04.700Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 840,
+     "time": "2026-12-17T08:50:04.175Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 841,
+     "time": "2026-12-17T09:00:05.209Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 842,
+     "time": "2026-12-17T09:10:03.707Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 843,
+     "time": "2026-12-17T09:20:03.852Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 844,
+     "time": "2026-12-17T09:30:04.385Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 845,
+     "time": "2026-12-17T09:40:04.270Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 846,
+     "time": "2026-12-17T09:50:04.258Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 847,
+     "time": "2026-12-17T10:00:04.184Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 848,
+     "time": "2026-12-17T10:10:03.851Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 849,
+     "time": "2026-12-17T10:20:04.470Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 850,
+     "time": "2026-12-17T10:30:04.660Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 851,
+     "time": "2026-12-17T10:40:04.281Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 852,
+     "time": "2026-12-17T10:50:04.821Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 853,
+     "time": "2026-12-17T11:00:04.474Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 854,
+     "time": "2026-12-17T11:10:04.208Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 855,
+     "time": "2026-12-17T11:20:04.772Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 856,
+     "time": "2026-12-17T11:30:04.466Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 857,
+     "time": "2026-12-17T11:40:04.157Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 858,
+     "time": "2026-12-17T11:50:04.471Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 859,
+     "time": "2026-12-17T12:00:04.114Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 860,
+     "time": "2026-12-17T12:10:03.640Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 861,
+     "time": "2026-12-17T12:20:04.189Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 862,
+     "time": "2026-12-17T12:30:04.046Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 863,
+     "time": "2026-12-17T12:40:04.024Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 864,
+     "time": "2026-12-17T12:50:04.516Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 865,
+     "time": "2026-12-17T13:00:04.043Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 866,
+     "time": "2026-12-17T13:10:04.175Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 867,
+     "time": "2026-12-17T13:20:04.266Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 868,
+     "time": "2026-12-17T13:30:04.106Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 869,
+     "time": "2026-12-17T13:40:04.321Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 870,
+     "time": "2026-12-17T13:50:03.903Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 871,
+     "time": "2026-12-17T14:00:04.326Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 872,
+     "time": "2026-12-17T14:10:04.344Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 873,
+     "time": "2026-12-17T14:20:03.879Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 874,
+     "time": "2026-12-17T14:30:04.206Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 875,
+     "time": "2026-12-17T14:40:03.953Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 876,
+     "time": "2026-12-17T14:50:03.957Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 877,
+     "time": "2026-12-17T15:00:04.373Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 878,
+     "time": "2026-12-17T15:10:04.514Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 879,
+     "time": "2026-12-17T15:20:04.250Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 880,
+     "time": "2026-12-17T15:30:04.280Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 881,
+     "time": "2026-12-17T15:40:04.116Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 882,
+     "time": "2026-12-17T15:50:04.260Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 883,
+     "time": "2026-12-17T16:00:04.680Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 884,
+     "time": "2026-12-17T16:10:04.687Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 885,
+     "time": "2026-12-17T16:20:04.813Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 886,
+     "time": "2026-12-17T16:30:04.710Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 887,
+     "time": "2026-12-17T16:40:04.232Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 888,
+     "time": "2026-12-17T16:50:04.444Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 889,
+     "time": "2026-12-17T17:00:04.649Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 890,
+     "time": "2026-12-17T17:10:03.935Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 891,
+     "time": "2026-12-17T17:20:04.436Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 892,
+     "time": "2026-12-17T17:30:04.602Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 893,
+     "time": "2026-12-17T17:40:03.718Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 894,
+     "time": "2026-12-17T17:50:03.936Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 895,
+     "time": "2026-12-17T18:00:04.324Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 896,
+     "time": "2026-12-17T18:10:03.841Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 897,
+     "time": "2026-12-17T18:20:04.248Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 898,
+     "time": "2026-12-17T18:30:04.259Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 899,
+     "time": "2026-12-17T18:40:04.245Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 900,
+     "time": "2026-12-17T18:50:04.007Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 901,
+     "time": "2026-12-17T19:00:04.845Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 902,
+     "time": "2026-12-17T19:10:04.085Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 903,
+     "time": "2026-12-17T19:20:05.078Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 904,
+     "time": "2026-12-17T19:30:04.525Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 905,
+     "time": "2026-12-17T19:36:23.202Z",
+     "kind": "effect",
+     "agent": "claude"
+    },
+    {
+     "n": 906,
+     "time": "2026-12-17T19:36:55.205Z",
+     "kind": "heartbeat"
+    },
+    {
+     "n": 907,
+     "time": "2026-12-17T19:40:04.211Z",
+     "kind": "heartbeat"
+    }
+   ],
+   "head": {
+    "n": 907,
+    "signed": false
+   }
+  }
+ },
+ "limits": [
+  "receipts.jsonl ends at receipt 7 (SHA-256 907012f04e7e633c9de68dd081873914730af0c99aa54c8c87f72990ba7785a5); nothing here shows it's complete: receipts left out after that one can't be seen, and an admitted call among them would change claim 2. Compare with a head of the log kept somewhere else",
+  "gate-receipts.jsonl ends at receipt 11 (SHA-256 6bd20ddceaf26bb57ebf39a43254c03ae60cc1a131b02a397e0c1d3afa8b167c); nothing here shows it's complete: receipts left out after that one can't be seen, and an admitted call among them would change claim 2. Compare with a head of the log kept somewhere else",
+  "claim 2 is read from the computer's gate log; every Band call is decided there on its own, and the gate has no session that outlives a decision, so none is counted as open",
+  "phone apps: in host-names mode a connection opened before T isn't cut; the log can't show it (claim 2 covers lookups and remote tool calls)",
+  "sink independent of the access layer: declared true in run.json, not shown by the logs. Basis: a watcher reads the folder on disk, not the gate, and posts to the witness on altru.dev. The watcher runs on the same computer as the gate, so it is independent of the gate's decisions, not of that computer",
+  "the witness's head isn't signed (no witness-head.json): rows could have been dropped and the rest chained again, so claim 3 isn't established",
+  "bitcoin_bound: Bitcoin block headers are pinned in ots/; this reader checks the proofs reach them, not that they're in the chain (compare block_hash on any explorer). A header's time can be off by about two hours. It's an upper bound only and isn't used by check.py: claim 1 is still judged on the witness's clock",
+  "the receipts are signed by the enforcement point itself (the phone), not by an independent party",
+  "times come from the phone's clock and the witness server's clock; clock_skew_seconds bounds what is judged near T",
+  "T is the phone's own claim; an anchor row bounds the signing from above only, and only against the phone, not the witness's operator",
+  "the witness runs on altru.dev: independent of the phone, not of its operator"
+ ]
+}

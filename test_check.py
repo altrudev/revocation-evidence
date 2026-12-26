@@ -65,6 +65,7 @@ class FixtureTest(unittest.TestCase):
         # Removing every row after T must not turn claim 3 into a pass: a dead witness proves nothing.
         base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
         base["sink"]["rows"] = [r for r in base["sink"]["rows"] if r["time"] < base["revocation"]["time"]]
+        base["sink"]["head"]["n"] = len(base["sink"]["rows"])
         self.assertEqual(NOT_ESTABLISHED, assess(base)["no_effect_after_revocation"]["status"])
 
     def test_only_a_witness_row_before_an_effect_orders_it_after_the_revocation(self):
@@ -101,7 +102,57 @@ class FixtureTest(unittest.TestCase):
                 got = assess(case)["no_effect_after_revocation"]
                 self.assertEqual(NOT_ESTABLISHED, got["status"])
                 self.assertIn("sink_not_shown_live_across_revocation", got["findings"])
-        self.assertEqual(18, judged)
+        self.assertEqual(21, judged)
+
+    def test_deleting_anything_never_raises_a_claim(self):
+        # astrogilda's test (agent-evidence-vectors#352): take out each member and list element of every input, one at
+        # a time. The result is refused or no better: CONTRADICTED < NOT_ESTABLISHED < ESTABLISHED.
+        rank = {CONTRADICTED: 0, NOT_ESTABLISHED: 1, ESTABLISHED: 2}
+
+        def paths(o, at=()):
+            for k, v in (o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ()):
+                yield at + (k,)
+                yield from paths(v, at + (k,))
+
+        def judge(case):
+            try:
+                return assess(case)
+            except InvalidInput:
+                return None
+        tried = 0
+        for c in CASES:
+            base = judge(c["input"])
+            for path in paths(c["input"]):
+                case = target = copy.deepcopy(c["input"])
+                for p in path[:-1]:
+                    target = target[p]
+                del target[path[-1]]
+                tried += 1
+                got = judge(case)
+                with self.subTest(c["id"], path=path):
+                    if base is None:
+                        self.assertIsNone(got)
+                    elif got is not None:
+                        for claim in CLAIMS:
+                            self.assertLessEqual(rank[got[claim]["status"]], rank[base[claim]["status"]])
+        self.assertGreater(tried, 1000)
+
+    def test_rows_removed_after_the_signed_head_are_not_seen(self):
+        # The limit, on purpose: an effect recorded after the head can go without a trace. So the claim reaches no
+        # further than the head, and the head has to cover a row after the revocation.
+        base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
+        base["sink"]["rows"].append({"n": 4, "time": "2026-12-10T23:33:00.000Z", "kind": "effect", "agent": "agent-a"})
+        self.assertEqual(CONTRADICTED, assess(base)["no_effect_after_revocation"]["status"])
+        base["sink"]["rows"].pop()
+        self.assertEqual(ESTABLISHED, assess(base)["no_effect_after_revocation"]["status"])
+
+    def test_a_malformed_head_is_refused(self):
+        for head in (None, {}, {"n": 3}, {"signed": True}, {"n": "3", "signed": True}, {"n": True, "signed": True},
+                     {"n": -1, "signed": True}, {"n": 4, "signed": True}, {"n": 3, "signed": 1}):
+            case = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
+            case["sink"]["head"] = head
+            with self.subTest(head), self.assertRaises(InvalidInput):
+                assess(case)
 
     def test_a_witness_row_well_before_the_stated_time_is_flagged(self):
         base = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
