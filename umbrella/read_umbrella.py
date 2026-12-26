@@ -11,9 +11,11 @@ It checks the evidence itself, and only then hands check.py the facts it found:
                               when unsigned) bounds from above when the revocation was really signed: the receipt
                               can't be hashed before the passkey signature in it exists
   - witness-head.json         optional: the witness's signed head, {"body", "sig"}. body is the exact text signed:
-    witness-public-key.txt    {"v": "umbrella-witness-head/1", "n", "hash", "t"}, hash being the SHA-256 of row n's line.
-                              Ed25519 (key: raw 32 bytes, base64url). Without it anyone who holds the snapshot could drop
-                              a row and chain the rest again, so claim 3 isn't established
+                              {"v": "umbrella-witness-head/1", "n", "hash", "t"}, hash being the SHA-256 of row n's line.
+                              Ed25519. It counts only when it verifies with the witness's key that whoever runs this
+                              supplies (--witness-key): a run folder can carry any key, so one found in it
+                              (witness-public-key.txt) proves nothing. Without it anyone who holds the snapshot could
+                              drop a row and chain the rest again, so claim 3 isn't established
   - run.json                  {"agent", "witness_agent", "rp_id", "clock_skew_seconds"}, "gate_agent" with the two
                               gate files below, and "sink_independent" (does the sink see effects without going
                               through the access layer?) with "sink_basis" saying why. Nothing in the logs can show
@@ -30,7 +32,11 @@ It checks the evidence itself, and only then hands check.py the facts it found:
                               couldn't have signed other rows up to the head without it showing.
                               The headers aren't checked against the chain here: compare block_hash on any explorer
 
-Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder>
+The phone's, the principal's and the gate's keys are read from the run folder and printed: a folder made with other keys
+would read the same, so compare them with copies published somewhere else.
+
+Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder> [--witness-key <file>]
+The key file: 32 raw bytes, base64url. For altru.dev it's altru-witness-public-key.txt here. It can't be inside the run folder.
 """
 import base64, datetime, hashlib, json, sys
 from pathlib import Path
@@ -303,19 +309,24 @@ def witness_rows(path, notes=None):
 HEAD_FIELDS = {"v", "n", "hash", "t"}
 
 
-def signed_head(folder, notes, t):
-    """The number of the last row the witness signed for, or None without witness-head.json. Refused: a signature that
-    doesn't verify, or a snapshot that isn't the one signed up to that row."""
+def signed_head(folder, notes, t, witness_key=None):
+    """The number of the last row the witness signed for, or None without witness-head.json or without `witness_key`, the
+    witness's key as the person checking has it. Refused: a signature that doesn't verify, or a snapshot that isn't the
+    one signed up to that row."""
     head_file, key_file = folder / "witness-head.json", folder / "witness-public-key.txt"
     if not head_file.exists():
         if key_file.exists():
             raise Refused("witness-public-key.txt is here but witness-head.json is missing")
         notes.append("the witness's head isn't signed (no witness-head.json): rows could have been dropped and the rest chained again, so claim 3 isn't established")
         return None
+    if witness_key is None:
+        notes.append("the witness's head is signed, but nobody supplied the witness's key (--witness-key): a key that comes with the evidence shows only that whoever made this folder signed it, so claim 3 isn't established")
+        if not key_file.exists():
+            return None
     outer = strict_json.loads(head_file.read_text(encoding="utf-8"))
     body_text = outer["body"]
     try:
-        ed25519.Ed25519PublicKey.from_public_bytes(b64url(key_file.read_text().strip())).verify(b64url(outer["sig"]), body_text.encode("utf-8"))
+        ed25519.Ed25519PublicKey.from_public_bytes(b64url((key_file.read_text() if witness_key is None else witness_key).strip())).verify(b64url(outer["sig"]), body_text.encode("utf-8"))
     except InvalidSignature:
         raise Refused("witness-head.json: signature doesn't verify")
     head = strict_json.loads(body_text)
@@ -329,6 +340,8 @@ def signed_head(folder, notes, t):
         raise Refused(f"witness row {head['n']} isn't the one the witness signed (rows changed or removed, then chained again)")
     if _time(head["t"], "witness-head.json t") < _time(strict_json.loads(row)["t"], f"witness row {head['n']}.t"):
         raise Refused("witness-head.json is dated before the row it signs")
+    if witness_key is None:
+        return None
     late = round((_time(head["t"], "t") - _time(t, "T")).total_seconds())
     notes.append(f"the witness signed its head at row {head['n']} ({head['t']}, {late} s after T): until then its operator could have changed the rows unseen; rows removed after that one can't be seen, and the signature shows what the witness's operator signed, not that the operator left nothing out")
     return head["n"]
@@ -367,7 +380,7 @@ def signed_revocation(signed, rev, run, principal_text):
     return facts
 
 
-def build_case(folder, facts=None):
+def build_case(folder, facts=None, witness_key=None):
     run = strict_json.loads((folder / "run.json").read_text())
     notes = []
     log = receipts(folder / "receipts.jsonl", (folder / "receipt-public-key.txt").read_text())
@@ -412,6 +425,10 @@ def build_case(folder, facts=None):
         attempts = phone_attempts(log, rev, agent, notes)
     notes.append("phone apps: in host-names mode a connection opened before T isn't cut; the log can't show it (claim 2 covers lookups and remote tool calls)")
 
+    for whose, name in (("phone's receipt", "receipt-public-key.txt"), ("principal's passkey", "principal-passkey.txt"), ("gate's", "gate-public-key.txt")):
+        if (folder / name).exists() and (name != "gate-public-key.txt" or gate_file.exists()):
+            notes.append(f"the {whose} key came with this folder and wasn't checked against anything else: {(folder / name).read_text().strip()!a}. Compare it with a published copy")
+
     wrows = witness_rows(folder / "witness.json", notes)
     anchored = (signed[-1] if signed else rev)["hash"]
     anchors = [w["t"] for w in wrows if w.get("kind") == "anchor" and w.get("ref") == anchored]
@@ -436,8 +453,11 @@ def build_case(folder, facts=None):
     # Any witness row shows the sink was live; only effects are judged as effects.
     sink_rows = [{"n": w["n"], "time": w["t"], "kind": "effect" if w["kind"] == "effect" else "heartbeat",
                   **({"agent": w.get("agent") or None} if w["kind"] == "effect" else {})} for w in wrows]
-    head_n = signed_head(folder, notes, t)
+    head_n = signed_head(folder, notes, t, witness_key)
     who = run.get("witness_agent", agent)
+    notes.append(f"the agent judged is {agent!a} in the phone's log and {who!a} in the witness's"
+                 + (f", {run['gate_agent']!a} at the gate" if gate_file.exists() else "")
+                 + ": run.json says so, nobody signed that, and the logs don't show they are the same agent")
     others = sorted({w["agent"] for w in wrows if w["kind"] == "effect" and w.get("agent") and w["agent"] != who
                      and _time(w["t"], "t") >= _time(t, "T")}, key=str)
     if others:
@@ -503,11 +523,16 @@ def bitcoin_bound(folder, anchored, t):
 
 
 def main(argv):
-    if len(argv) != 2:
-        raise SystemExit("usage: read_umbrella.py <run folder>")
+    if len(argv) not in (2, 4) or (len(argv) == 4 and argv[2] != "--witness-key"):
+        raise SystemExit("usage: read_umbrella.py <run folder> [--witness-key <file>]")
     try:
         facts = {}
-        case, notes = build_case(Path(argv[1]), facts)
+        witness_key = None
+        if len(argv) == 4:
+            if Path(argv[1]).resolve() in Path(argv[3]).resolve().parents:
+                raise Refused("the witness's key is inside the run folder: use a copy from somewhere else")
+            witness_key = Path(argv[3]).read_text()
+        case, notes = build_case(Path(argv[1]), facts, witness_key)
         result = assess(case)
         bound = bitcoin_bound(Path(argv[1]), facts["anchored"], facts["t"])
     except (Refused, InvalidInput) as e:

@@ -7,6 +7,7 @@ from read_umbrella import Refused, build_case
 from check import assess
 
 SAMPLES = Path(__file__).parent / "samples"
+WITNESS_KEY = (SAMPLES / "witness-public-key.txt").read_text()
 
 
 class ReaderTest(unittest.TestCase):
@@ -15,7 +16,7 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(5, len(folders))
         for f in folders:
             with self.subTest(f.name):
-                case, _ = build_case(f)
+                case, _ = build_case(f, witness_key=WITNESS_KEY)
                 self.assertEqual(json.loads((f / "expected.json").read_text()), assess(case))
 
     def tampered(self, change):
@@ -67,7 +68,7 @@ class ReaderTest(unittest.TestCase):
         shutil.rmtree(run)
         shutil.copytree(SAMPLES / "r5-effect-after-revocation", run)
         self.rewitness(run, lambda rows: [r for r in rows if r["kind"] != "anchor"])
-        got = assess(build_case(run)[0])
+        got = assess(build_case(run, witness_key=WITNESS_KEY)[0])
         self.assertEqual(["time_not_witnessed"], got["revocation_issued"]["findings"])
         self.assertEqual(["effect_not_orderable", "sink_not_shown_live_across_revocation", "sink_head_not_signed"], got["no_effect_after_revocation"]["findings"])
 

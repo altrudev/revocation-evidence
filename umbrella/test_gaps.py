@@ -40,6 +40,12 @@ def sign_head(run, n=None, t="2026-12-17T19:45:00.000Z", **changes):
     return run
 
 
+def supplied(run):
+    """The witness's key as the person checking has it. These runs are signed here, so the test takes it from the run."""
+    key = run / "witness-public-key.txt"
+    return key.read_text() if key.exists() else None
+
+
 class Gaps(unittest.TestCase):
     def folder(self, base):
         tmp = Path(tempfile.mkdtemp())
@@ -48,7 +54,7 @@ class Gaps(unittest.TestCase):
         return tmp / "run"
 
     def judge(self, run):
-        case, notes = build_case(run)
+        case, notes = build_case(run, witness_key=supplied(run))
         return assess(case), case["attempts_after_revocation"], " ".join(notes)
 
     def config(self, run, **changes):
