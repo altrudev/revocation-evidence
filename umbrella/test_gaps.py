@@ -260,6 +260,11 @@ class Gaps(unittest.TestCase):
         run = sign_head(self.witness(self.with_effect), n=906)  # an effect after the head still counts
         self.assertEqual(CONTRADICTED, self.judge(run)[0]["no_effect_after_revocation"]["status"])
 
+    def test_the_result_says_how_long_after_t_the_head_was_signed(self):
+        # T is 19:36:45.766 on 17 December. A head signed days later still counts, but not in silence.
+        self.assertIn("494 s after T", self.judge(sign_head(self.folder(RUN_C)))[2])
+        self.assertIn("518894 s after T", self.judge(sign_head(self.folder(RUN_C), t="2026-12-23T19:45:00.000Z"))[2])
+
     def test_a_signed_head_that_doesnt_hold_is_refused(self):
         run = sign_head(self.folder(RUN_C))
         self.assertEqual(ESTABLISHED, self.judge(run)[0]["no_effect_after_revocation"]["status"])
@@ -356,6 +361,18 @@ class Gaps(unittest.TestCase):
         p = self.folder(RUN_C) / "witness.json"
         p.write_text(json.dumps(got))
         self.assertEqual(907, len(witness_rows(p)))
+
+    def test_the_first_pages_signed_head_is_kept_with_the_rows_it_signs(self):
+        full, get = self.pages(200)
+        calls = []
+
+        def signing(after):  # each page signed afresh; the log grew by the later ones
+            calls.append(after)
+            return {**get(after), "signed_head": {"body": f"signed for page {len(calls)}", "sig": "x"}}
+        got = fetch(signing)
+        self.assertGreater(len(calls), 1)
+        self.assertEqual("signed for page 1", got["signed_head"]["body"])
+        self.assertNotIn("signed_head", fetch(get))
 
     def test_a_first_page_alone_is_refused_and_says_why(self):
         _, get = self.pages(200)

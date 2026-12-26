@@ -1,9 +1,12 @@
 # Copyright (c) 2026 Valentyn Rukhaylo (ALTRU.dev). MIT licence: see ../LICENSE.
 """ots_proof.py and the reader's bitcoin_bound, against run c's real proofs. Run from this folder: python3 -I -m unittest discover -v"""
-import json, shutil, tempfile, unittest
+import hashlib, json, shutil, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
-from ots_proof import BadProof, read
+import read_umbrella
+from ots_proof import MAGIC, PENDING, BadProof, read
+from test_gaps import sign_head
 from read_umbrella import Refused, bitcoin_bound, build_case
 
 RUN_C = Path(__file__).resolve().parent.parent / "runs" / "2026-12-17-c"
@@ -99,6 +102,37 @@ class ReaderBoundTest(unittest.TestCase):
         (run / "ots" / "other.json").write_bytes((OTS / "row-906.json").read_bytes())
         (run / "ots" / "row-906.json").write_bytes(b"{}")  # the original pair now covers other bytes
         with self.assertRaises(Refused):
+            self.bound(run)
+
+    def test_a_proof_of_the_signed_head_is_reported_apart(self):
+        # A pending proof of witness-head.json (built here), then the same with a block, as an upgraded one would give.
+        run = sign_head(self.copy())
+        data = (run / "witness-head.json").read_bytes()
+        uri = b"https://calendar.example"
+        field = bytes([len(uri)]) + uri
+        proof = MAGIC + b"\x01\x08" + hashlib.sha256(data).digest() + b"\x00" + PENDING + bytes([len(field)]) + field
+        (run / "ots" / "witness-head.json").write_bytes(data)
+        (run / "ots" / "witness-head.json.ots").write_bytes(proof)
+        b = self.bound(run)
+        self.assertIn("signed witness head", [p["covers"] for p in b["proofs"]])
+        self.assertNotIn("head", b)
+        real = read_umbrella.read_ots
+
+        def upgraded(p, f, h):
+            res = real(p, f, h)
+            return {**res, "bitcoin": [{"height": 1, "block_hash": "ab", "header_time": 1}]} if f == data else res
+        with mock.patch.object(read_umbrella, "read_ots", upgraded):
+            b = self.bound(run)
+        self.assertEqual(1, b["head"]["block"])
+        self.assertEqual(980615, b["block"])  # the head's block never bounds the revocation
+
+    def test_a_proof_of_another_head_is_refused(self):
+        run = sign_head(self.copy())
+        data = (run / "witness-head.json").read_bytes()
+        sign_head(run)  # signed again, with another key
+        (run / "ots" / "witness-head.json").write_bytes(data)
+        (run / "ots" / "witness-head.json.ots").write_bytes(MAGIC + b"\x01\x08" + hashlib.sha256(data).digest() + b"\x00" + PENDING + b"\x02\x01a")
+        with self.assertRaisesRegex(Refused, "neither"):
             self.bound(run)
 
     def test_a_proof_without_its_file_is_refused(self):

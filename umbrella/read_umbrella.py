@@ -23,9 +23,11 @@ It checks the evidence itself, and only then hands check.py the facts it found:
                               previous line's SHA-256. With it, claim 2 is judged from the gate, the enforcement
                               point, not from the phone
   - ots/                      optional: OpenTimestamps proofs (<file>.ots next to <file>) of the anchor row's exact
-    bitcoin-headers.json      line and/or the signed revocation receipt's exact line, and the Bitcoin block headers
+    bitcoin-headers.json      line, the signed revocation receipt's exact line and/or witness-head.json, and the Bitcoin block headers
                               they name, pinned. Read offline by ots_proof.py; reported as "bitcoin_bound", an upper
                               bound on when the revocation was signed that doesn't depend on the witness's operator.
+                              A proof of witness-head.json is reported apart ("head"): from that block on, the operator
+                              couldn't have signed other rows up to the head without it showing.
                               The headers aren't checked against the chain here: compare block_hash on any explorer
 
 Needs `cryptography`. Run: python3 -I read_umbrella.py <run folder>
@@ -287,7 +289,7 @@ def witness_rows(path, notes=None):
 HEAD_FIELDS = {"v", "n", "hash", "t"}
 
 
-def signed_head(folder, notes):
+def signed_head(folder, notes, t):
     """The number of the last row the witness signed for, or None without witness-head.json. Refused: a signature that
     doesn't verify, or a snapshot that isn't the one signed up to that row."""
     head_file, key_file = folder / "witness-head.json", folder / "witness-public-key.txt"
@@ -313,7 +315,8 @@ def signed_head(folder, notes):
         raise Refused(f"witness row {head['n']} isn't the one the witness signed (rows changed or removed, then chained again)")
     if _time(head["t"], "witness-head.json t") < _time(json.loads(row)["t"], f"witness row {head['n']}.t"):
         raise Refused("witness-head.json is dated before the row it signs")
-    notes.append(f"the witness signed its head at row {head['n']} ({head['t']}): rows removed after that one can't be seen, and the signature shows what the witness's operator signed, not that the operator left nothing out")
+    late = round((_time(head["t"], "t") - _time(t, "T")).total_seconds())
+    notes.append(f"the witness signed its head at row {head['n']} ({head['t']}, {late} s after T): until then its operator could have changed the rows unseen; rows removed after that one can't be seen, and the signature shows what the witness's operator signed, not that the operator left nothing out")
     return head["n"]
 
 
@@ -419,7 +422,7 @@ def build_case(folder, facts=None):
     # Any witness row shows the sink was live; only effects are judged as effects.
     sink_rows = [{"n": w["n"], "time": w["t"], "kind": "effect" if w["kind"] == "effect" else "heartbeat",
                   **({"agent": w.get("agent") or None} if w["kind"] == "effect" else {})} for w in wrows]
-    head_n = signed_head(folder, notes)
+    head_n = signed_head(folder, notes, t)
     case = {
         "agent": run.get("witness_agent", agent),  # the agent's name in the sink
         "clock_skew_seconds": run["clock_skew_seconds"],
@@ -442,7 +445,9 @@ def bitcoin_bound(folder, anchored, t):
     headers = json.loads(hp.read_text()) if hp.exists() else {}
     lines = [r["line"] for r in json.loads((folder / "witness.json").read_text(encoding="utf-8"))["rows"]]
     rows = {hashlib.sha256(l.encode("utf-8")).hexdigest(): json.loads(l) for l in lines}
-    proofs = []
+    head_file = folder / "witness-head.json"
+    head_sha = hashlib.sha256(head_file.read_bytes()).hexdigest() if head_file.exists() else None
+    proofs, blocks, head_blocks = [], [], []
     for p in sorted(d.glob("*.ots")):
         target = p.with_suffix("")
         if not target.exists():
@@ -456,19 +461,25 @@ def bitcoin_bound(folder, anchored, t):
             covers = "signed revocation receipt"
         elif row and row.get("kind") == "anchor" and row.get("ref") == anchored:
             covers = f"witness anchor row {row['n']}"
+        elif res["sha256"] == head_sha:
+            covers = "signed witness head"
         else:
-            raise Refused(f"ots/{p.name}: covers bytes that are neither the revocation's receipt nor its anchor row")
+            raise Refused(f"ots/{p.name}: covers bytes that are neither the revocation's receipt nor its anchor row, nor the signed witness head")
         proofs.append({"file": f"ots/{target.name}", "covers": covers, "sha256": res["sha256"],
                        "bitcoin_blocks": res["bitcoin"], "pending_calendars": res["pending"]})
-    blocks = [b for pr in proofs for b in pr["bitcoin_blocks"]]
+        (head_blocks if covers == "signed witness head" else blocks).extend(res["bitcoin"])
+    t_at = datetime.datetime.fromisoformat(t.replace("Z", "+00:00"))
+
+    def earliest(found):
+        b = min(found, key=lambda b: b["header_time"])
+        when = datetime.datetime.fromtimestamp(b["header_time"], datetime.timezone.utc)
+        return {"block": b["height"], "block_hash": b["block_hash"], "header_time": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "after_t_seconds": round((when - t_at).total_seconds())}
     out = {"proofs": proofs}
     if blocks:
-        b = min(blocks, key=lambda b: b["header_time"])
-        when = datetime.datetime.fromtimestamp(b["header_time"], datetime.timezone.utc)
-        t_at = datetime.datetime.fromisoformat(t.replace("Z", "+00:00"))
-        out.update(block=b["height"], block_hash=b["block_hash"],
-                   header_time=when.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                   after_t_seconds=round((when - t_at).total_seconds()))
+        out.update(earliest(blocks))
+    if head_blocks:
+        out["head"] = earliest(head_blocks)
     return out
 
 
