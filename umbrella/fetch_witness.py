@@ -5,7 +5,7 @@
 The witness serves at most 1,000 rows a request, so one download is only its first page; `?after=N` gives the
 rows after row N. This joins the pages. When the witness signs its head, the signature that came with
 the first page is written next to the snapshot as witness-head.json. Its public key isn't fetched: get it from
-somewhere other than the witness and put it in witness-public-key.txt. It judges nothing: read_umbrella.py checks the chain and the head.
+somewhere other than the witness and give it to read_umbrella.py with --witness-key. It judges nothing: read_umbrella.py checks the chain and the head.
 
 Run: python3 -I fetch_witness.py <out witness.json> [witness URL]
 """
@@ -47,7 +47,7 @@ def main(argv):
     head_file = Path(argv[1]).with_name("witness-head.json")
     if signed is not None:
         head_file.write_text(json.dumps({"body": signed["body"], "sig": signed["sig"]}), encoding="utf-8")
-        print(f"signed head written: {head_file} (needs witness-public-key.txt next to it)")
+        print(f"signed head written: {head_file} (read it with --witness-key, using a key you got somewhere else)")
     elif head_file.exists():
         raise SystemExit(f"{head_file} is from another download, and the witness gave no signed head now; nothing written")
     Path(argv[1]).write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
