@@ -705,6 +705,12 @@ SKEW_OPTION, NAME_OPTION, SINK_OPTION = "--clock-skew", "--witness-agent", "--si
 OTHER_OPTIONS = {SKEW_OPTION: "<seconds>", NAME_OPTION: "<name>", SINK_OPTION: "yes"}
 
 
+def reader_version():
+    """SHA-256 of each file that made this result, so a saved result can be matched to the exact reader."""
+    here = Path(__file__).resolve().parent
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (here / "read_umbrella.py", here / "ots_proof.py", here.parent / "check.py", here.parent / "strict_json.py")}
+
+
 def main(argv):
     names = argv[2::2]
     if len(argv) < 2 or len(argv) % 2 or argv[1].startswith("--") or len(set(names)) != len(names) or any(n not in {**OPTIONS, **OTHER_OPTIONS} for n in names):
@@ -747,7 +753,7 @@ def main(argv):
     if bound is not None:
         notes.append("bitcoin_bound: Bitcoin block headers are pinned in ots/; this reader checks the proofs reach them, not that they're in the chain (compare block_hash on any explorer). A header's time can be off by about two hours. It's an upper bound only and isn't used by check.py: claim 1 still needs a witness row under a head checked with the witness's key")
     witness = "no signed head" if not (folder / "witness-head.json").exists() else MATCH if "witness" in supplied else NOT_SUPPLIED
-    print(json.dumps({"result": result, "keys": {**facts["keys"], "witness": witness}, "time_evidence": times, **extra, "derived_input": case, "limits": notes + [
+    print(json.dumps({"result": result, "reader": reader_version(), "keys": {**facts["keys"], "witness": witness}, "time_evidence": times, **extra, "derived_input": case, "limits": notes + [
         "the receipts are signed by the enforcement point itself (the phone), not by an independent party",
         "times come from the phone's clock and the witness server's clock; clock_skew_seconds (--clock-skew, not run.json) bounds what is judged near T",
         "T is the phone's own claim; an anchor row bounds the signing from above only, and only against the phone, not the witness's operator",
