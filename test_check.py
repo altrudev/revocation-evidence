@@ -34,7 +34,7 @@ class FixtureTest(unittest.TestCase):
         for c in JUDGED:
             changed = [k for k in CLAIMS if c["expected"][k] != base["expected"][k]]
             with self.subTest(c["id"]):
-                if c["id"] in ("R0-positive-control", "R9-effect-by-another-agent"):
+                if c["id"] in ("R0-positive-control", "R9-effect-by-another-agent", "R21-effect-under-another-delegation"):
                     self.assertEqual([], changed)
                 elif c["id"] == "R6-within-clock-skew":
                     self.assertEqual(["revocation_enforced", "no_effect_after_revocation"], changed)
@@ -43,8 +43,10 @@ class FixtureTest(unittest.TestCase):
                 elif c["id"] == "R13-no-effect-seen-but-signing-not-bounded":
                     # Two claims need to know when it was signed: the revocation itself, and silence after it.
                     self.assertEqual(["revocation_issued", "no_effect_after_revocation"], changed)
-                elif c["id"] == "R14-witnessed-before-stated-time":
-                    # The same two again: a T the witness contradicts can't place the signing or the sink's rows.
+                elif c["id"] in ("R14-witnessed-before-stated-time", "R26-witness-time-from-another-record",
+                                 "R27-effect-before-the-witnessed-records-own-time",
+                                 "R28-last-sink-row-within-the-witnessed-records-skew", "R29-effect-within-the-witnessed-records-skew"):
+                    # The same two again: a T the witness contradicts, or precedes within the skew, can't place the signing or the sink's rows.
                     self.assertEqual(["revocation_issued", "no_effect_after_revocation"], changed)
                 else:
                     self.assertEqual(1, len(changed), changed)
@@ -97,13 +99,14 @@ class FixtureTest(unittest.TestCase):
             except InvalidInput:
                 continue
             judged += 1
-            case["revocation"]["time_witnessed"] = False
-            case["revocation"].pop("witnessed_at", None)
+            for rev in case.get("revocations") or [case["revocation"]]:
+                rev["time_witnessed"] = False
+                rev.pop("witnessed_at", None)
             with self.subTest(c["id"]):
                 got = assess(case)["no_effect_after_revocation"]
                 self.assertEqual(NOT_ESTABLISHED, got["status"])
                 self.assertIn("sink_not_shown_live_across_revocation", got["findings"])
-        self.assertEqual(23, judged)
+        self.assertEqual(33, judged)
 
     def test_deleting_anything_never_raises_a_claim(self):
         # astrogilda's test (agent-evidence-vectors#352): take out each member and list element of every input, one at
@@ -232,6 +235,123 @@ class ClaimOneFindingsTest(unittest.TestCase):
                 self.assertEqual(ESTABLISHED, assess(case)["revocation_issued"]["status"])
                 case["revocation"][field] = False
                 self.assertEqual({"status": NOT_ESTABLISHED, "findings": [finding]}, assess(case)["revocation_issued"])
+
+
+class SeveralRecordsTest(unittest.TestCase):
+    """revocations: one record that establishes claim 1 is enough, and the others are never silent."""
+
+    def case(self, *changes):
+        c = copy.deepcopy(next(c for c in CASES if c["id"] == "R0-positive-control")["input"])
+        base = c.pop("revocation")
+        c["revocations"] = [{**base, **change} for change in changes]
+        c["revocations_count"] = len(changes)
+        return c
+
+    def test_a_list_of_one_reads_like_the_single_form(self):
+        for c in CASES:
+            if "revocation" not in c["input"] or "invalid_input" in c["expected"]:
+                continue
+            listed = copy.deepcopy(c["input"])
+            listed["revocations"], listed["revocations_count"] = [listed.pop("revocation")], 1
+            with self.subTest(c["id"]):
+                self.assertEqual(c["expected"], assess(listed))
+
+    def test_the_order_of_the_records_changes_no_status(self):
+        good, bad = {}, {"signer_is_principal": False}
+        for changes in ((good, bad), (bad, good)):
+            got = assess(self.case(*changes))["revocation_issued"]
+            self.assertEqual({"status": ESTABLISHED, "findings": ["other_record_unauthorized_revoker"]}, got)
+
+    def test_an_unauthorized_record_doesnt_set_the_time(self):
+        # Dated an hour earlier by someone else: it neither starts the clock nor makes the attempts late.
+        case = self.case({}, {"signer_is_principal": False, "time": "2026-12-10T22:30:00.000Z", "witnessed_at": "2026-12-10T22:30:10.000Z"})
+        case["sink"]["rows"][1]["time"] = "2026-12-10T23:00:00.000Z"
+        case["sink"]["rows"][0]["time"] = "2026-12-10T22:59:00.000Z"
+        got = assess(case)
+        self.assertEqual([ESTABLISHED] * 3, [got[c]["status"] for c in CLAIMS])
+
+    def test_a_witness_time_before_its_own_t_doesnt_bound_another_record(self):
+        early = {"time": "2026-12-10T23:30:20.000Z", "witnessed_at": "2026-12-10T23:30:00.000Z"}
+        unwitnessed = {"time": "2026-12-10T23:29:50.000Z", "time_witnessed": False}
+        fitting = {"signature_valid": True, "time_fits_chain_and_key": None, "witnessed_at": "2026-12-10T23:30:10.000Z"}
+        for records in ((early,), (unwitnessed,), (early, unwitnessed), (unwitnessed, early)):
+            with self.subTest(len(records)):
+                self.assertEqual(NOT_ESTABLISHED, assess(self.case(*records))["no_effect_after_revocation"]["status"])
+        # Another record's own witness time still bounds that record, whatever the early one says.
+        alone, both = (assess(self.case(*r))["no_effect_after_revocation"] for r in ((fitting,), (early, fitting)))
+        self.assertEqual({"status": ESTABLISHED, "findings": []}, alone)
+        self.assertEqual(alone, both)
+
+    def test_two_records_never_give_a_claim_3_that_neither_gives_alone(self):
+        for case_id in ("R28-last-sink-row-within-the-witnessed-records-skew", "R29-effect-within-the-witnessed-records-skew"):
+            both = next(c for c in CASES if c["id"] == case_id)["input"]
+            for records in ([0], [1], [0, 1], [1, 0]):
+                case = copy.deepcopy(both)
+                case["revocations"] = [case["revocations"][i] for i in records]
+                case["revocations_count"] = len(records)
+                with self.subTest(case_id, records=records):
+                    self.assertEqual(NOT_ESTABLISHED, assess(case)["no_effect_after_revocation"]["status"])
+
+    def test_records_that_each_lack_something_dont_add_up(self):
+        got = assess(self.case({"signer_is_principal": False}, {"signature_valid": False}))["revocation_issued"]
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["unauthorized_revoker", "signature_invalid"]}, got)
+        got = assess(self.case({"time_fits_chain_and_key": None}, {"signer_is_principal": False}))["revocation_issued"]
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["time_fit_unresolved", "other_record_unauthorized_revoker"]}, got)
+
+    def test_a_malformed_list_is_refused(self):
+        for change in ({"revocations": []}, {"revocations": {}}, {"revocations": ["x"]}, {"revocations_count": 2}, {"revocations_count": None},
+                       {"revocation": self.case({})["revocations"][0]}):
+            with self.subTest(change), self.assertRaises(InvalidInput):
+                assess({**self.case({}), **change})
+        single = {**CASES[0]["input"], "revocations_count": 1}
+        with self.assertRaises(InvalidInput):
+            assess(single)
+
+
+class DelegationTest(unittest.TestCase):
+    """delegation: the claims are about the agent under one delegation."""
+
+    def base(self):
+        return copy.deepcopy(next(c for c in CASES if c["id"] == "R21-effect-under-another-delegation")["input"])
+
+    def test_an_attempt_under_another_delegation_is_no_evidence_either_way(self):
+        case = self.base()
+        case["attempts_after_revocation"][1].update(delegation="delegation-2", result="admitted")
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["open_session_not_tested"]}, assess(case)["revocation_enforced"])
+        case["attempts_after_revocation"][0]["delegation"] = "delegation-2"
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["no_attempt_observed"]}, assess(case)["revocation_enforced"])
+
+    def test_an_unclear_delegation_never_passes(self):
+        for name in (None, "", " ", "Delegation-1", "delegation-1\u200b"):
+            case = self.base()
+            case["attempts_after_revocation"].append({"time": "2026-12-10T23:30:50.000Z", "session": "new", "result": "admitted", "delegation": name})
+            case["attempts_count"] = 3
+            case["sink"]["rows"][2]["delegation"] = name
+            got = assess(case)
+            with self.subTest(name):
+                self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["attempt_under_unclear_delegation"]}, got["revocation_enforced"])
+                self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["effect_under_unclear_delegation"]}, got["no_effect_after_revocation"])
+
+    def test_the_sink_has_to_have_named_the_delegation_once(self):
+        case = self.base()
+        case["sink"]["rows"][1]["delegation"] = "delegation-2"
+        self.assertEqual({"status": NOT_ESTABLISHED, "findings": ["delegation_never_seen_in_sink"]}, assess(case)["no_effect_after_revocation"])
+
+    def test_an_effect_under_the_revoked_delegation_contradicts(self):
+        case = self.base()
+        case["sink"]["rows"][2]["delegation"] = "delegation-1"
+        self.assertEqual({"status": CONTRADICTED, "findings": ["effect_after_revocation"]}, assess(case)["no_effect_after_revocation"])
+
+    def test_a_delegation_nobody_can_read_is_refused(self):
+        for name in (None, "", " ", 1):
+            with self.subTest(name), self.assertRaises(InvalidInput):
+                assess({**self.base(), "delegation": name})
+
+    def test_time_fit_has_to_be_there_even_when_unresolved(self):
+        case = copy.deepcopy(CASES[0]["input"])
+        del case["revocation"]["time_fits_chain_and_key"]
+        with self.assertRaises(InvalidInput):
+            assess(case)
 
 
 if __name__ == "__main__":

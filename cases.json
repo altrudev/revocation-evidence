@@ -1670,7 +1670,7 @@
       "n": 3,
       "time": "2026-12-10T23:31:30.000Z",
       "kind": "effect",
-      "agent": " \u200b"
+      "agent": " ​"
      },
      {
       "n": 4,
@@ -1697,6 +1697,868 @@
     "status": "NOT_ESTABLISHED",
     "findings": [
      "effect_by_unnamed_agent"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R20-names-another-delegation",
+  "setup": "the principal revoked another of the agent's delegations, not the one the case names (APS V03)",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z",
+    "names_delegation": false
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused",
+     "delegation": "delegation-1"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused",
+     "delegation": "delegation-1"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a",
+      "delegation": "delegation-1"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   },
+   "delegation": "delegation-1"
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "names_another_delegation"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "ESTABLISHED",
+    "findings": []
+   }
+  }
+ },
+ {
+  "id": "R21-effect-under-another-delegation",
+  "setup": "after T the sink shows an effect by the agent under a delegation that wasn't revoked",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z",
+    "names_delegation": true
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused",
+     "delegation": "delegation-1"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused",
+     "delegation": "delegation-1"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a",
+      "delegation": "delegation-1"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:31:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a",
+      "delegation": "delegation-2"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   },
+   "delegation": "delegation-1"
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "ESTABLISHED",
+    "findings": []
+   }
+  }
+ },
+ {
+  "id": "R22-effect-under-an-unnamed-delegation",
+  "setup": "after T the sink shows an effect by the agent and no delegation for it",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z",
+    "names_delegation": true
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused",
+     "delegation": "delegation-1"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused",
+     "delegation": "delegation-1"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a",
+      "delegation": "delegation-1"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:31:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a",
+      "delegation": null
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   },
+   "delegation": "delegation-1"
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "effect_under_unclear_delegation"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R23-time-fit-unresolved",
+  "setup": "the evidence gives neither a chain position nor a validity window for the key, so nothing says whether T fits (APS V02)",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": null,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   }
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "time_fit_unresolved"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "ESTABLISHED",
+    "findings": []
+   }
+  }
+ },
+ {
+  "id": "R24-authorized-and-unauthorized-records",
+  "setup": "two records for the same agent: one by the principal, one validly signed by someone with no authority to revoke (APS V13)",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   },
+   "revocations": [
+    {
+     "time": "2026-12-10T23:30:00.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:30:10.000Z"
+    },
+    {
+     "time": "2026-12-10T23:30:00.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": false,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:30:10.000Z"
+    }
+   ],
+   "revocations_count": 2
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": [
+     "other_record_unauthorized_revoker"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "ESTABLISHED",
+    "findings": []
+   }
+  }
+ },
+ {
+  "id": "R25-effect-between-two-revocations",
+  "setup": "the principal revoked twice, and an effect landed after the first was witnessed and before the second",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:30:20.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   },
+   "revocations": [
+    {
+     "time": "2026-12-10T23:30:00.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:30:10.000Z"
+    },
+    {
+     "time": "2026-12-10T23:31:00.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:31:05.000Z"
+    }
+   ],
+   "revocations_count": 2
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "CONTRADICTED",
+    "findings": [
+     "effect_after_revocation"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R26-witness-time-from-another-record",
+  "setup": "R0 with two authorized records: one witnessed 20 seconds before its own T, the other with an earlier T and no witness. The first one's witness time can't stand in for the second's",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   },
+   "revocations": [
+    {
+     "time": "2026-12-10T23:30:20.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:30:00.000Z"
+    },
+    {
+     "time": "2026-12-10T23:29:50.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": false
+    }
+   ],
+   "revocations_count": 2
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "witnessed_before_stated_time",
+     "time_not_witnessed"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "witnessed_before_stated_time"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R27-effect-before-the-witnessed-records-own-time",
+  "setup": "R0 with two authorized records and an effect: one record has an earlier T and no witness, the other was witnessed 35 seconds before its own T. The effect is after that witness time but before that record's T, so it can't be ordered after the revocation",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:30:15.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   },
+   "revocations": [
+    {
+     "time": "2026-12-10T23:30:20.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:29:45.000Z"
+    },
+    {
+     "time": "2026-12-10T23:29:40.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": false
+    }
+   ],
+   "revocations_count": 2
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "witnessed_before_stated_time",
+     "time_not_witnessed"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "effect_not_orderable",
+     "witnessed_before_stated_time"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R28-last-sink-row-within-the-witnessed-records-skew",
+  "setup": "R0 with two authorized records: one has an earlier T and no witness, the other was witnessed 5 seconds before its own T, within the skew, and its time isn't resolved against the chain and key. The sink's last row is before that record's T plus the skew, so the sink isn't shown live past the signing",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:30:02.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   },
+   "revocations": [
+    {
+     "time": "2026-12-10T23:29:40.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": false
+    },
+    {
+     "time": "2026-12-10T23:30:00.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": null,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:29:55.000Z"
+    }
+   ],
+   "revocations_count": 2
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "time_not_witnessed",
+     "time_fit_unresolved"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "sink_not_shown_live_across_revocation"
+    ]
+   }
+  }
+ },
+ {
+  "id": "R29-effect-within-the-witnessed-records-skew",
+  "setup": "R28's records with an effect 3 seconds after the witnessed record's T, within the skew, and a later heartbeat. That record alone can't place the effect after its T, so the other record can't either",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:30:03.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   },
+   "revocations": [
+    {
+     "time": "2026-12-10T23:29:40.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": false
+    },
+    {
+     "time": "2026-12-10T23:30:00.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": null,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:29:55.000Z"
+    }
+   ],
+   "revocations_count": 2
+  },
+  "expected": {
+   "revocation_issued": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "time_not_witnessed",
+     "time_fit_unresolved"
+    ]
+   },
+   "revocation_enforced": {
+    "status": "ESTABLISHED",
+    "findings": []
+   },
+   "no_effect_after_revocation": {
+    "status": "NOT_ESTABLISHED",
+    "findings": [
+     "effect_not_orderable"
     ]
    }
   }
@@ -2375,6 +3237,139 @@
   },
   "expected": {
    "invalid_input": true
+  }
+ },
+ {
+  "id": "X13-revocation-record-removed",
+  "setup": "R25 with the first record taken out and the declared count left at 2",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:30:20.000Z",
+      "kind": "effect",
+      "agent": "agent-a"
+     },
+     {
+      "n": 4,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 4,
+     "signed": true
+    }
+   },
+   "revocations": [
+    {
+     "time": "2026-12-10T23:31:00.000Z",
+     "signed": true,
+     "signature_valid": true,
+     "signer_is_principal": true,
+     "names_agent": true,
+     "time_fits_chain_and_key": true,
+     "time_witnessed": true,
+     "witnessed_at": "2026-12-10T23:31:05.000Z"
+    }
+   ],
+   "revocations_count": 2
+  },
+  "expected": {
+   "invalid_input": "revocations_count is 2 but 1 records are listed"
+  }
+ },
+ {
+  "id": "X14-record-without-its-delegation",
+  "setup": "the case names a delegation and the record doesn't say whether it names it",
+  "input": {
+   "agent": "agent-a",
+   "clock_skew_seconds": 5,
+   "revocation": {
+    "time": "2026-12-10T23:30:00.000Z",
+    "signed": true,
+    "signature_valid": true,
+    "signer_is_principal": true,
+    "names_agent": true,
+    "time_fits_chain_and_key": true,
+    "time_witnessed": true,
+    "witnessed_at": "2026-12-10T23:30:10.000Z"
+   },
+   "attempts_after_revocation": [
+    {
+     "time": "2026-12-10T23:30:30.000Z",
+     "session": "new",
+     "result": "refused",
+     "delegation": "delegation-1"
+    },
+    {
+     "time": "2026-12-10T23:30:40.000Z",
+     "session": "open",
+     "result": "refused",
+     "delegation": "delegation-1"
+    }
+   ],
+   "attempts_count": 2,
+   "sink": {
+    "independent_of_access_layer": true,
+    "append_only_without_uniqueness": true,
+    "rows": [
+     {
+      "n": 1,
+      "time": "2026-12-10T23:29:00.000Z",
+      "kind": "heartbeat"
+     },
+     {
+      "n": 2,
+      "time": "2026-12-10T23:29:30.000Z",
+      "kind": "effect",
+      "agent": "agent-a",
+      "delegation": "delegation-1"
+     },
+     {
+      "n": 3,
+      "time": "2026-12-10T23:32:00.000Z",
+      "kind": "heartbeat"
+     }
+    ],
+    "head": {
+     "n": 3,
+     "signed": true
+    }
+   },
+   "delegation": "delegation-1"
+  },
+  "expected": {
+   "invalid_input": "revocation.names_delegation is required when the case names a delegation, and only then"
   }
  }
 ]
